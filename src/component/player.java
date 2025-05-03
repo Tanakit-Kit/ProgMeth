@@ -28,24 +28,33 @@ public class player {
         this.speed = speed;
         this.playerImg = animations.get("DOWN"); // Default animation
     }
+    
 
     public void move(KeyCode key) {
         switch (key) {
             case W -> {
-                y -= speed;
-                updateAnimation("UP");
+            	if(!GameManager.checkIllegalMove(getX(), getY())) {
+            		 y -= speed;
+                     updateAnimation("UP");
+            	}
             }
             case S -> {
-                y += speed;
-                updateAnimation("DOWN");
+            	if(!GameManager.checkIllegalMove(getX(), getY())) {
+            		y += speed;
+                    updateAnimation("DOWN");
+            	}
             }
             case A -> {
-                x -= speed;
-                updateAnimation("LEFT");
+            	if(!GameManager.checkIllegalMove(getX(), getY())) {
+            		x -= speed;
+                    updateAnimation("LEFT");
+            	}
             }
             case D -> {
-                x += speed;
-                updateAnimation("RIGHT");
+            	if(!GameManager.checkIllegalMove(getX(), getY())) {
+            		 x += speed;
+                     updateAnimation("RIGHT");
+            	}
             }
             default -> {} // No action
         }
