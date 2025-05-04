@@ -23,7 +23,7 @@ public class GameManager {
 	
 	public static boolean checkIllegalMove(double playerXPos, double playerYPos) {
 		
-		if ((playerXPos > positionX(13) || playerXPos < positionX(0)) && (playerYPos > positionY(topBorder)+topPadding) || playerYPos < positionY(buttomBorder)) {
+		if ((playerXPos > positionX(rightBorder) || playerXPos < positionX(leftBorder)) && (playerYPos > positionY(topBorder)+topPadding) || playerYPos < positionY(buttomBorder)) {
 			return true;
 		}
 		return false;

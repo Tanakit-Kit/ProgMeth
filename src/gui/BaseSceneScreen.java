@@ -31,8 +31,8 @@ public class BaseSceneScreen extends Canvas{
     }
 
     public void drawSceneTable(GraphicsContext gc) {
-        gc.drawImage(new Image(ClassLoader.getSystemResource(tableURL).toString()),GameManager.positionX(table1XPos),GameManager.positionY(table1YPos) + topPadding);
-        gc.drawImage(new Image(ClassLoader.getSystemResource(tableURL).toString()),GameManager.positionX(table2XPos),GameManager.positionY(table2YPos) + topPadding);
+        gc.drawImage(GameManager.imageLoader(tableURL),GameManager.positionX(table1XPos),GameManager.positionY(table1YPos) + topPadding);
+        gc.drawImage(GameManager.imageLoader(tableURL),GameManager.positionX(table2XPos),GameManager.positionY(table2YPos) + topPadding);
     }
     public static void drawTextTest(GraphicsContext gc) {
 

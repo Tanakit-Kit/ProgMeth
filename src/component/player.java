@@ -11,7 +11,6 @@ public class player {
     private double x, y;
     private final double WIDTH = 50, HEIGHT = 51;
     private double speed;
-    private boolean isUseSpecialAbility = false;
     private Image playerImg;
     
     // Animation states
