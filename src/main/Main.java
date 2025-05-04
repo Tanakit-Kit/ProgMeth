@@ -31,7 +31,6 @@ public class Main extends Application{
         primaryStage.setScene(scene);
         primaryStage.setTitle("GotCooked");
         primaryStage.getIcons().add(new Image(ClassLoader.getSystemResource(iconURL).toString()));
-        
         primaryStage.show();
     }
 
