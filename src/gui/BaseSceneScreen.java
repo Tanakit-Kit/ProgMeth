@@ -1,8 +1,13 @@
 package gui;
 
+import component.Player;
+import javafx.application.Platform;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import logic.GameController;
 import logic.GameManager;
+
+
 
 public class BaseSceneScreen extends Canvas{
     //field
@@ -17,10 +22,12 @@ public class BaseSceneScreen extends Canvas{
     private final int table2XPos = 12;
     
     
+    
     //Constructor
     private BaseSceneScreen() {
     	this.setWidth(SceneManager.canvaWidth);
     	this.setHeight(SceneManager.canvaHeight);
+    	
     }
     
     //method
@@ -44,12 +51,14 @@ public class BaseSceneScreen extends Canvas{
     	return instance;
     }
     
-    public void update() {
+    public void update(GraphicsContext gc) {
     	//I will do later this method update canvas to another state in the game . For instance , drawing container object or draw player or wtf everything.
+    	
     }
     
     public void reset() {
     	// I will do later this method reset canvas to initial state.
     }
+    
     
 }

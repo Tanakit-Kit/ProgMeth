@@ -4,7 +4,9 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import logic.Direction;
+import logic.GameController;
 import logic.GameManager;
+
 
 import java.util.Map;
 
@@ -25,9 +27,10 @@ public class Player {
         "RIGHT", GameManager.imageLoader("image/Player/Playerfacingeast.png"));
     
     //Constructor
-    private Player() {
+    public Player() {
     	reset();
     }
+    
     
     //Method
     public void move(Direction direction) {

@@ -3,6 +3,7 @@ package main;
 import gui.SceneManager;
 import javafx.application.Application;
 import javafx.stage.Stage;
+import logic.GameManager;
 
 public class Main extends Application{
     
@@ -14,6 +15,7 @@ public class Main extends Application{
     @Override
     public void start(Stage primaryStage){
     	SceneManager.initialize(primaryStage);
+    	GameManager.setIsGameEnded(false);
     }
 
 }
