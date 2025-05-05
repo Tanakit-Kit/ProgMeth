@@ -9,6 +9,8 @@ import logic.GameManager;
 
 import java.util.Map;
 
+import gui.SceneManager;
+
 public class Player {
     //Field
 	private double playerXPos, playerYPos;
@@ -19,11 +21,11 @@ public class Player {
     //Singleton Object
     private static Player instance;
     // Animation states
-    private final Map<String, Image> animations = Map.of(
-        "UP", GameManager.imageLoader("image/Player/Playerfacingnorth.png"),
-        "DOWN",GameManager.imageLoader("image/Player/Playerfacingsouth.png"),
-        "LEFT", GameManager.imageLoader("image/Player/Playerfacingwest.png"),
-        "RIGHT", GameManager.imageLoader("image/Player/Playerfacingeast.png"));
+    private final Map<Direction, Image> animations = Map.of(
+        Direction.UP, GameManager.imageLoader("image/Player/Playerfacingnorth.png"),
+        Direction.DOWN,GameManager.imageLoader("image/Player/Playerfacingsouth.png"),
+        Direction.LEFT, GameManager.imageLoader("image/Player/Playerfacingwest.png"),
+        Direction.RIGHT, GameManager.imageLoader("image/Player/Playerfacingeast.png"));
     
     //Constructor
     private Player() {
@@ -38,34 +40,38 @@ public class Player {
         
         	switch (direction) {
             case UP:
-                playerYPos -= speed;
+                newPlayerYPos -= speed;
                 break;
             case DOWN:
-            	playerYPos += speed;
+            	newPlayerYPos += speed;
                 break;
             case LEFT:
-                playerXPos -= speed;
+            	newPlayerXPos -= speed;
                 break;
             case RIGHT:
-                playerXPos += speed;
+            	newPlayerXPos += speed;
                 break;
         	}
+        	System.out.println(GameManager.isIllegalMove(newPlayerXPos, newPlayerYPos));
 
-        if (!GameManager.isIllegalMove(newPlayerXPos, newPlayerYPos)) {
+        if (GameManager.isIllegalMove(newPlayerXPos, newPlayerYPos)) {
             Player.getInstance().setPlayerXPos(newPlayerXPos); 
             Player.getInstance().setPlayerYPos(newPlayerYPos);
             }
         }
     
 
-    private void updateAnimation(String direction) {
+    public void updateAnimation(Direction direction) {
         if (animations.containsKey(direction)) {
             playerImg = animations.get(direction);
         }
     }
 
     public void render(GraphicsContext gc) {
-        gc.drawImage(playerImg, GameManager.positionX(startXPos),GameManager.positionY(startYPos), WIDTH, HEIGHT);
+    	gc.clearRect(0, 0, SceneManager.canvaWidth, SceneManager.canvaHeight);
+    	SceneManager.getGameScreen().drawSceneTile(SceneManager.getGameScreen().getGraphicsContext2D());
+    	SceneManager.getGameScreen().drawSceneTable(SceneManager.getGameScreen().getGraphicsContext2D());
+        gc.drawImage(playerImg, GameManager.positionX(playerXPos),GameManager.positionY(playerYPos), WIDTH, HEIGHT);
     }
     
     public void reset() {
@@ -73,7 +79,7 @@ public class Player {
         setPlayerYPos(startYPos);
         setSpeed(speed);
         setHoldingItem(false);        
-        setPlayerImg(getAnimations().get("DOWN")); // Default animation
+        setPlayerImg(getAnimations().get(Direction.DOWN)); // Default animation
         
     }
     //InstanceCheck
@@ -126,7 +132,7 @@ public class Player {
 		this.playerImg = playerImg;
 	}
 
-	public Map<String, Image> getAnimations() {
+	public Map<Direction, Image> getAnimations() {
 		return animations;
 	}
 

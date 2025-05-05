@@ -12,11 +12,11 @@ public class GameManager {
 	public final static int topPadding = 14 ;
 	public static boolean isGameEnded = false;
 	
-	public static int positionX(int xPos) {
-		return xPos * pixelSize;
+	public static double positionX(double playerXPos) {
+		return playerXPos * pixelSize;
 	}
-	public static int positionY(int yPos) {
-		return yPos * pixelSize;
+	public static double positionY(double playerYPos) {
+		return playerYPos * pixelSize;
 	}
 	
 	public static Image imageLoader(String url) {

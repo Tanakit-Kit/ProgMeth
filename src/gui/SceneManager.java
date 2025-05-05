@@ -8,6 +8,7 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+import logic.Direction;
 import logic.GameManager;
 import logic.KeyboardController;
 
@@ -23,6 +24,8 @@ public class SceneManager extends Canvas{
     private static BaseSceneScreen gameScreen = BaseSceneScreen.getInstance();
     private static Scene presentScene;
     //There are more scene.
+    
+    
         
     //Method
     public void initialize(Stage stage) {
@@ -42,7 +45,7 @@ public class SceneManager extends Canvas{
         Player.getInstance().render(gameScreen.getGraphicsContext2D());
         getPrimaryStage().show();
         
-        updatePlayerUI(gameScreen.getGraphicsContext2D());
+        //updatePlayerUI(gameScreen.getGraphicsContext2D());
         keyboardChecker = new KeyboardController();
         setUpMove();
     	}
@@ -52,6 +55,7 @@ public class SceneManager extends Canvas{
     
     //Updating Player Animation
     public static void updatePlayerUI(GraphicsContext gc) {
+    	/*
     	Thread t3 = new Thread(() -> {
     		while(!GameManager.isGameEnded()) {
     			try {
@@ -65,7 +69,7 @@ public class SceneManager extends Canvas{
 				}
             }
     	});
-        t3.start();
+        t3.start();*/
     }
     
     //Listening to keyboard input
@@ -75,8 +79,34 @@ public class SceneManager extends Canvas{
     		while(!GameManager.isGameEnded()) {
     			try {
     				if(keyboardChecker.isUpPressed()) {
-        				System.out.println("Kuy");
+        				Player.getInstance().move(Direction.UP);
+        				Player.getInstance().updateAnimation(Direction.UP);
+        				System.out.println("Up");
+        				System.out.println(Player.getInstance().getPlayerYPos());
         			}
+    				else if(keyboardChecker.isDownPressed()){
+    					Player.getInstance().move(Direction.DOWN);
+    					Player.getInstance().updateAnimation(Direction.DOWN);
+        				System.out.println("Down");
+        				System.out.println(Player.getInstance().getPlayerYPos());
+    				}
+    				else if(keyboardChecker.isRightPressed()) {
+    					Player.getInstance().move(Direction.RIGHT);
+    					Player.getInstance().updateAnimation(Direction.RIGHT);
+        				System.out.println("Right");
+        				System.out.println(Player.getInstance().getPlayerXPos());
+    				}
+    				else if(keyboardChecker.isLeftPressed()) {
+    					Player.getInstance().move(Direction.LEFT);
+    					Player.getInstance().updateAnimation(Direction.LEFT);
+        				System.out.println("Left");
+        				System.out.println(Player.getInstance().getPlayerXPos());
+    				}
+					
+					Platform.runLater(() -> {
+						Player.getInstance().render(SceneManager.getGameScreen().getGraphicsContext2D());
+					});
+					
 					Thread.sleep(16);
 				} catch (InterruptedException e) {
 					// TODO Auto-generated catch block
