@@ -1,30 +1,23 @@
 package logic;
 
-import component.Player;
-import javafx.scene.image.Image;
+import gui.SceneManager;
 
 public class GameManager {
-	public final static int pixelSize = 32 ;
 	private final static int rightBorder = 13;
 	private final static int leftBorder = 1;
 	private final static int topBorder = 1;
 	private final static int buttomBorder = 6;
-	public final static int topPadding = 14 ;
 	public static boolean isGameEnded = false;
 	
 	public static double positionX(double playerXPos) {
-		return playerXPos * pixelSize;
+		return playerXPos * SceneManager.pixelSize;
 	}
 	public static double positionY(double playerYPos) {
-		return playerYPos * pixelSize;
-	}
-	
-	public static Image imageLoader(String url) {
-		return new Image(ClassLoader.getSystemResource(url).toString());
+		return playerYPos * SceneManager.pixelSize;
 	}
 	
 	public static boolean isIllegalMove(double newPlayerXPos, double newPlayerYPos) {
-		if ((newPlayerXPos > positionX(rightBorder) || newPlayerXPos < positionX(leftBorder)) && (newPlayerYPos > positionY(topBorder)+topPadding) || newPlayerYPos < positionY(buttomBorder)) {
+		if ((positionX(newPlayerXPos) < positionX(rightBorder) || positionX(newPlayerXPos) > positionX(leftBorder)) && (positionY(newPlayerYPos) > positionY(topBorder)+SceneManager.topPadding) || positionY(newPlayerYPos)  < positionY(buttomBorder)+SceneManager.topPadding) {
 			return true;
 		}
 		return false;

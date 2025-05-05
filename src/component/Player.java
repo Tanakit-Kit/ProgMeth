@@ -9,23 +9,24 @@ import logic.GameManager;
 
 import java.util.Map;
 
+import gui.GameScreen;
 import gui.SceneManager;
 
 public class Player {
     //Field
 	private double playerXPos, playerYPos;
     private final int WIDTH = 32, HEIGHT = 32 , startXPos =  7, startYPos = 3;
-    private double speed = 0.01;
+    private double speed = 0.1;
     private Image playerImg;
     private boolean isHoldingItem;
     //Singleton Object
     private static Player instance;
     // Animation states
     private final Map<Direction, Image> animations = Map.of(
-        Direction.UP, GameManager.imageLoader("image/Player/Playerfacingnorth.png"),
-        Direction.DOWN,GameManager.imageLoader("image/Player/Playerfacingsouth.png"),
-        Direction.LEFT, GameManager.imageLoader("image/Player/Playerfacingwest.png"),
-        Direction.RIGHT, GameManager.imageLoader("image/Player/Playerfacingeast.png"));
+        Direction.UP, SceneManager.imageLoader("image/Player/Playerfacingnorth.png"),
+        Direction.DOWN,SceneManager.imageLoader("image/Player/Playerfacingsouth.png"),
+        Direction.LEFT, SceneManager.imageLoader("image/Player/Playerfacingwest.png"),
+        Direction.RIGHT, SceneManager.imageLoader("image/Player/Playerfacingeast.png"));
     
     //Constructor
     private Player() {
@@ -68,10 +69,9 @@ public class Player {
     }
 
     public void render(GraphicsContext gc) {
-    	gc.clearRect(0, 0, SceneManager.canvaWidth, SceneManager.canvaHeight);
-    	SceneManager.getGameScreen().drawSceneTile(SceneManager.getGameScreen().getGraphicsContext2D());
-    	SceneManager.getGameScreen().drawSceneTable(SceneManager.getGameScreen().getGraphicsContext2D());
-        gc.drawImage(playerImg, GameManager.positionX(playerXPos),GameManager.positionY(playerYPos), WIDTH, HEIGHT);
+    	GameScreen.getInstance().clear();
+        GameScreen.getInstance().onEnter();
+    	gc.drawImage(playerImg, GameManager.positionX(playerXPos),GameManager.positionY(playerYPos), WIDTH, HEIGHT);
     }
     
     public void reset() {
