@@ -4,7 +4,6 @@ import component.Player;
 import javafx.application.Platform;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import logic.GameController;
 import logic.GameManager;
 
 

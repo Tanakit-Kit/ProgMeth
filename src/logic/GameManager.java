@@ -11,7 +11,6 @@ public class GameManager {
 	private final static int buttomBorder = 6;
 	public final static int topPadding = 14 ;
 	public static boolean isGameEnded = false;
-	private static KeyboardController keyboardChecker = new KeyboardController();
 	
 	public static int positionX(int xPos) {
 		return xPos * pixelSize;
@@ -38,7 +37,5 @@ public class GameManager {
         GameManager.isGameEnded = isGameEnded;
     }
 	
-	public static KeyboardController getKeyboardController() {
-        return keyboardChecker;
-    }
+	
 }

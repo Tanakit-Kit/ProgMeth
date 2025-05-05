@@ -14,7 +14,8 @@ public class Main extends Application{
     
     @Override
     public void start(Stage primaryStage){
-    	SceneManager.initialize(primaryStage);
+    	SceneManager scene = new SceneManager();
+    	scene.initialize(primaryStage);
     	GameManager.setIsGameEnded(false);
     }
 

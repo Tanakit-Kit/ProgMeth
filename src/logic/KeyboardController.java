@@ -12,18 +12,20 @@ public class KeyboardController {
 	private boolean rightPressed = false;
 	//Constructor
 	public KeyboardController() {
-		//keyboardChecker();
+		keyboardChecker();
 	}
 	
 	
-	/* มึงต้องแก้ให้มันรับInputได้อะ ฝากหน่อย
+
 	public void keyboardChecker() {
-        SceneManager.keyboard.setOnKeyPressed(new EventHandler<KeyEvent>() {
+        SceneManager.getPresentScene().setOnKeyPressed(new EventHandler<KeyEvent>() {
             @Override
             public void handle(KeyEvent e) {
 
                 if (e.getCode() == KeyCode.W) {
                     upPressed = true;
+                    System.out.println("Start");
+
                 }
                 if (e.getCode() == KeyCode.S) {
                     downPressed = true;
@@ -38,12 +40,13 @@ public class KeyboardController {
             }
 
         });
-        GameController.getScene().setOnKeyReleased(new EventHandler<KeyEvent>() {
+        SceneManager.getPresentScene().setOnKeyReleased(new EventHandler<KeyEvent>() {
             @Override
             public void handle(KeyEvent e) {
 
                 if (e.getCode() == KeyCode.W) {
                     upPressed = false;
+                    System.out.println("Stop");
                 }
                 if (e.getCode() == KeyCode.S) {
                     downPressed = false;
@@ -58,7 +61,6 @@ public class KeyboardController {
             }
         });
     }
-	*/
     public boolean isUpPressed() {
         return upPressed;
     }

@@ -1,10 +1,10 @@
 package gui;
 
-import java.awt.Canvas;
 
 import component.Player;
 import javafx.application.Platform;
 import javafx.scene.Scene;
+import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
@@ -17,18 +17,15 @@ public class SceneManager extends Canvas{
     private final static String gameName = "GotCooked!";
 	public final static int canvaWidth = 480 ;
     public final static int canvaHeight = 270 ;
-    
-    public static KeyboardController keyboard;
     //obj field
+    public static KeyboardController keyboardChecker;
     private static Stage primaryStage ;
     private static BaseSceneScreen gameScreen = BaseSceneScreen.getInstance();
+    private static Scene presentScene;
     //There are more scene.
-    
-    //player
-    private final static Player player = new Player();
-    
+        
     //Method
-    public static void initialize(Stage stage) {
+    public void initialize(Stage stage) {
     	setPrimaryStage(stage);
     	
     	StackPane root = new StackPane();
@@ -37,17 +34,16 @@ public class SceneManager extends Canvas{
         gameScreen.drawSceneTable(gameScreen.getGraphicsContext2D());
 
     	Scene baseScene = new Scene(root,canvaWidth,canvaHeight);
-    	getPrimaryStage().setScene(baseScene);
+    	setPresentScene(baseScene);
+
+    	getPrimaryStage().setScene(getPresentScene());
         getPrimaryStage().getIcons().add(GameManager.imageLoader(iconURL));
         getPrimaryStage().setTitle(gameName);
         Player.getInstance().render(gameScreen.getGraphicsContext2D());
         getPrimaryStage().show();
         
         updatePlayerUI(gameScreen.getGraphicsContext2D());
-        
-        //กูไม่มั่นใจสร้างไว้ก่อน
-        KeyboardController keyboard = GameManager.getKeyboardController();
-        
+        keyboardChecker = new KeyboardController();
         setUpMove();
     	}
     public static void switchToMenuScreen() {
@@ -61,8 +57,7 @@ public class SceneManager extends Canvas{
     			try {
 					Thread.sleep(16);
 					Platform.runLater(() -> {
-					    player.render(gc);
-					    System.out.println("Run");
+					    Player.getInstance().render(gc);
 					});
 				} catch (InterruptedException e) {
 					// TODO Auto-generated catch block
@@ -76,11 +71,10 @@ public class SceneManager extends Canvas{
     //Listening to keyboard input
     public static void setUpMove(){
        //Keyboard Updater; using for updating position
-    	Thread t2 = new Thread(() -> {
+    	Thread t2 = new Thread(() -> {    	
     		while(!GameManager.isGameEnded()) {
-    			System.out.println("HEe");
     			try {
-    				if(keyboard.isUpPressed()) {
+    				if(keyboardChecker.isUpPressed()) {
         				System.out.println("Kuy");
         			}
 					Thread.sleep(16);
@@ -105,6 +99,12 @@ public class SceneManager extends Canvas{
 
 	public static void setPrimaryStage(Stage primaryStage) {
 		SceneManager.primaryStage = primaryStage;
+	}
+	public static Scene getPresentScene() {
+		return presentScene;
+	}
+	private void setPresentScene(Scene presentScene) {
+		SceneManager.presentScene = presentScene;
 	}
     
 }

@@ -4,7 +4,6 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import logic.Direction;
-import logic.GameController;
 import logic.GameManager;
 
 
@@ -27,7 +26,7 @@ public class Player {
         "RIGHT", GameManager.imageLoader("image/Player/Playerfacingeast.png"));
     
     //Constructor
-    public Player() {
+    private Player() {
     	reset();
     }
     
