@@ -13,14 +13,14 @@ public class GameObject {
 	private long lastFrameTime;
 	
 	//For static Object
-	GameObject(String name,String staticImageURL,Double xPosition,Double yPosition){
+	public GameObject(String name,String staticImageURL,Double xPosition,Double yPosition){
 		setName(name);
 		setStaticImageURL(staticImageURL);
 		setxPosition(xPosition);
 		setyPosition(yPosition);
 	}
 	//For Dynamic Object
-	GameObject(String name,String[] imageFrameURL,Double xPosition,Double yPosition,Boolean Interactive){
+	public GameObject(String name,String[] imageFrameURL,Double xPosition,Double yPosition,Boolean Interactive){
 		setName(name);
 		setImageURL(imageFrameURL);
 		setxPosition(xPosition);
@@ -33,49 +33,49 @@ public class GameObject {
 	
 	//Getter and Setter 
 
-	private String getName() {
+	public String getName() {
 		return name;
 	}
 	private void setName(String name) {
 		this.name = name;
 	}
-	private String[] getImageURL() {
+	public String[] getImageURL() {
 		return imageURL;
 	}
 	private void setImageURL(String[] imageURL) {
 		this.imageURL = imageURL;
 	}
-	private String getStaticImageURL() {
+	public String getStaticImageURL() {
 		return staticImageURL;
 	}
 	private void setStaticImageURL(String staticImageURL) {
 		this.staticImageURL = staticImageURL;
 	}
-	private double getxPosition() {
+	public double getxPosition() {
 		return xPosition;
 	}
 	private void setxPosition(double xPosition) {
 		this.xPosition = xPosition;
 	}
-	private double getyPosition() {
+	public double getyPosition() {
 		return yPosition;
 	}
 	private void setyPosition(double yPosition) {
 		this.yPosition = yPosition;
 	}
-	private boolean isInteractive() {
+	public boolean isInteractive() {
 		return interactive;
 	}
 	private void setInteractive(boolean interactive) {
 		this.interactive = interactive;
 	}
-	private long getFrameInterval() {
+	public long getFrameInterval() {
 		return frameInterval;
 	}
 	private void setFrameInterval(long frameInterval) {
 		this.frameInterval = frameInterval;
 	}
-	private long getLastFrameTime() {
+	public long getLastFrameTime() {
 		return lastFrameTime;
 	}
 	private void setLastFrameTime(long lastFrameTime) {

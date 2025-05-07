@@ -13,7 +13,7 @@ public class GameManager {
 		return playerXPos * SceneManager.pixelSize;
 	}
 	public static double positionY(double playerYPos) {
-		return playerYPos * SceneManager.pixelSize;
+		return playerYPos * SceneManager.pixelSize + SceneManager.topPadding;
 	}
 	
 	public static boolean isIllegalMove(double newPlayerXPos, double newPlayerYPos) {
