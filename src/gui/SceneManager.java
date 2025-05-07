@@ -29,30 +29,55 @@ public class SceneManager extends Canvas{
     private static Stage primaryStage ;
     private static Scene presentScene;
     //There are more scene.
-    
+    private static final MainMenuScreen menuScreen = new MainMenuScreen();
+    private static final GameScreen gameScreen = GameScreen.getInstance();
     
         
     //Method
     public void initialize(Stage stage) {
     	setPrimaryStage(stage);
-    	
-    	StackPane root = new StackPane();
-    	root.getChildren().add(GameScreen.getInstance()); // Change to BaseScreen Later    
-    	GameScreen.getInstance().onEnter();
 
-    	Scene baseScene = new Scene(root,canvaWidth,canvaHeight);
-    	setPresentScene(baseScene);
-    	
-    	getPrimaryStage().setScene(getPresentScene());
+        StackPane root = new StackPane();
+        root.getChildren().add(menuScreen);  // Start with Menu
+        menuScreen.onEnter();
+
+        Scene baseScene = new Scene(root, canvaWidth, canvaHeight);
+        setPresentScene(baseScene);
+
+        getPrimaryStage().setScene(baseScene);
         getPrimaryStage().getIcons().add(SceneManager.imageLoader(iconURL));
         getPrimaryStage().setTitle(gameName);
-        Player.getInstance().render(GameScreen.getInstance().gc);
         getPrimaryStage().show();
+
+        menuScreen.render(menuScreen.getGraphicsContext2D());
+        
+    	}
+    public static void switchToGameScreen() {
+        StackPane root = new StackPane();
+        root.getChildren().add(gameScreen);
+        gameScreen.onEnter();
+
+        Scene gameScene = new Scene(root, canvaWidth, canvaHeight);
+        setPresentScene(gameScene);
+        getPrimaryStage().setScene(gameScene);
+
+        Player.getInstance().render(gameScreen.gc);
         keyboardChecker = new KeyboardController();
         updatePlayerMove();
-    	}
+        startGameTimer(gameScreen.gc);
+        drawOverlay(gameScreen.gc);
+    }
+    
     public static void switchToMenuScreen() {
-    	//Do later
+    	StackPane root = new StackPane();
+        root.getChildren().add(menuScreen);
+        menuScreen.onEnter();
+
+        Scene menuScene = new Scene(root, canvaWidth, canvaHeight);
+        setPresentScene(menuScene);
+        getPrimaryStage().setScene(menuScene);
+
+        menuScreen.render(menuScreen.getGraphicsContext2D());
     }
     
     public static Image imageLoader(String url) {
@@ -69,6 +94,8 @@ public class SceneManager extends Canvas{
     	            this.stop(); // หยุด timer ถ้าเกมจบ
     	            return;
     	        }
+    	        GameScreen.getInstance().clear();
+    	        GameScreen.getInstance().onEnter();
     	        if (keyboardChecker.isUpPressed()) {
     	            Player.getInstance().move(Direction.UP);
     	            Player.getInstance().updateAnimation(Direction.UP);
@@ -93,12 +120,52 @@ public class SceneManager extends Canvas{
 
     	        // clearRect หรือ background draw ควรอยู่ที่นี่ด้วยถ้าใช้
     	        Player.getInstance().render(GameScreen.getInstance().gc);
+    	        //Draw Timer and Score board
+    	        drawOverlay(GameScreen.getInstance().gc);
     	    }
     	};
     	timer.start();
 
     	
     }
+    
+    public static void startGameTimer(GraphicsContext gc) {
+        Thread timerThread = new Thread(() -> {
+            while (GameManager.getTimeLeft() > 0) {
+                try {
+                    Thread.sleep(1000);
+                    GameManager.decrementTime();
+                    GameManager.addScore(1);
+                    System.out.println(GameManager.getTimeLeft());
+
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+
+            Platform.runLater(() -> {
+                drawOverlay(gc); // final update
+                // Optional: show Game Over or Result screen
+            });
+        });
+        timerThread.setDaemon(true);
+        timerThread.start();
+    }
+    
+    //For Text and Score board
+    public static void drawOverlay(GraphicsContext gc) {
+        gc.clearRect(0, 0, 150, 40); // Clear previous text
+
+        gc.setFont(javafx.scene.text.Font.font("Arial", 16));
+        gc.setFill(javafx.scene.paint.Color.BLACK);
+        
+        String timerText = String.format("Time: %02d:%02d", GameManager.getTimeLeft() / 60, GameManager.getTimeLeft() % 60);
+        String scoreText = "Score: " + GameManager.getScore();
+
+        gc.fillText(timerText, 10, 20);
+        gc.fillText(scoreText, 10, 40);
+    }
+
     
   //Getter and Setter
 	public static Stage getPrimaryStage() {
@@ -111,7 +178,7 @@ public class SceneManager extends Canvas{
 	public static Scene getPresentScene() {
 		return presentScene;
 	}
-	private void setPresentScene(Scene presentScene) {
+	private static void setPresentScene(Scene presentScene) {
 		SceneManager.presentScene = presentScene;
 	}
     

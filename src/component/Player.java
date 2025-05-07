@@ -69,8 +69,8 @@ public class Player {
     }
 
     public void render(GraphicsContext gc) {
-    	GameScreen.getInstance().clear();
-        GameScreen.getInstance().onEnter();
+    	//GameScreen.getInstance().clear();
+        //GameScreen.getInstance().onEnter();
     	gc.drawImage(playerImg, GameManager.positionX(playerXPos),GameManager.positionY(playerYPos), WIDTH, HEIGHT);
     }
     
