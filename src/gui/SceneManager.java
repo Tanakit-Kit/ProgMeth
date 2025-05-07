@@ -122,6 +122,9 @@ public class SceneManager extends Canvas{
     	        Player.getInstance().render(GameScreen.getInstance().gc);
     	        //Draw Timer and Score board
     	        drawOverlay(GameScreen.getInstance().gc);
+    	        
+    	        //pot progression
+    	        
     	    }
     	};
     	timer.start();

@@ -9,8 +9,12 @@ import logic.GameManager;
 
 import java.util.Map;
 
+import Station.Bowl;
+import Station.Pot;
+import Station.ServingStation;
 import gui.GameScreen;
 import gui.SceneManager;
+import interfaces.Item;
 
 public class Player {
     //Field
@@ -18,7 +22,6 @@ public class Player {
     private final int WIDTH = 32, HEIGHT = 32 , startXPos =  7, startYPos = 3;
     private double speed = 0.1;
     private Image playerImg;
-    private boolean isHoldingItem;
     //Singleton Object
     private static Player instance;
     // Animation states
@@ -27,7 +30,7 @@ public class Player {
         Direction.DOWN,SceneManager.imageLoader("image/Player/Playerfacingsouth.png"),
         Direction.LEFT, SceneManager.imageLoader("image/Player/Playerfacingwest.png"),
         Direction.RIGHT, SceneManager.imageLoader("image/Player/Playerfacingeast.png"));
-    
+    private String heldItem = null;
     //Constructor
     private Player() {
     	reset();
@@ -78,7 +81,7 @@ public class Player {
     	setPlayerXPos(startXPos);
         setPlayerYPos(startYPos);
         setSpeed(speed);
-        setHoldingItem(false);        
+        setHeldItem(null);      
         setPlayerImg(getAnimations().get(Direction.DOWN)); // Default animation
         
     }
@@ -88,6 +91,22 @@ public class Player {
     		instance = new Player(); // if there are no player instance create new one else return that instance
     	}
     	return instance;
+    }
+    
+    public String getHeldItem() {
+        return heldItem;
+    }
+
+    public void setHeldItem(String heldItem) {
+        this.heldItem = heldItem;
+    }
+
+    public boolean isHolding(String item) {
+        return heldItem != null && heldItem.equals(item);
+    }
+
+    public boolean isEmptyHanded() {
+        return heldItem == null;
     }
     
     //getter and setter 
@@ -116,13 +135,6 @@ public class Player {
 		this.speed = speed;
 	}
 
-	public boolean isHoldingItem() {
-		return isHoldingItem;
-	}
-
-	public void setHoldingItem(boolean isHoldingItem) {
-		this.isHoldingItem = isHoldingItem;
-	}
 
 	public Image getPlayerImg() {
 		return playerImg;
