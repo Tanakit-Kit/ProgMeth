@@ -11,7 +11,7 @@ public abstract class BaseSceneScreen extends Canvas{
 	protected boolean isActive = false;
     public BaseSceneScreen() {
     	this.setWidth(SceneManager.canvaWidth);
-    	this.setHeight(SceneManager.canvaHeight);
+    	this.setHeight(SceneManager.canvaHeight); 
     }
     
     //method

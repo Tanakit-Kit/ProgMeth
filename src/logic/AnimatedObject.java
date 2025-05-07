@@ -1,31 +1,25 @@
 package logic;
-
 import javafx.scene.canvas.GraphicsContext;
 
-public class GameObject {
+public class AnimatedObject {
 	private String name;
 	private String[] imageURL;
 	private String staticImageURL;
 	private double xPosition;
 	private double yPosition;
-	private boolean interactive;
+	private boolean isInteractable;
 	private long frameInterval;
 	private long lastFrameTime;
-	
-	//For static Object
-	public GameObject(String name,String staticImageURL,Double xPosition,Double yPosition){
-		setName(name);
-		setStaticImageURL(staticImageURL);
-		setxPosition(xPosition);
-		setyPosition(yPosition);
-	}
+	private Boolean isCollidable;
+
 	//For Dynamic Object
-	public GameObject(String name,String[] imageFrameURL,Double xPosition,Double yPosition,Boolean Interactive){
+	public AnimatedObject(String name,String[] imageFrameURL,Double xPosition,Double yPosition,Boolean isInteractable,Boolean isCollidable){
 		setName(name);
 		setImageURL(imageFrameURL);
 		setxPosition(xPosition);
 		setyPosition(yPosition);
-		setInteractive(interactive);
+		setInteractable(isInteractable());
+		setIsCollidable(isCollidable);
 	}
 	void render(GraphicsContext gc) {
 		//do later this will do about updating animation
@@ -63,12 +57,7 @@ public class GameObject {
 	private void setyPosition(double yPosition) {
 		this.yPosition = yPosition;
 	}
-	public boolean isInteractive() {
-		return interactive;
-	}
-	private void setInteractive(boolean interactive) {
-		this.interactive = interactive;
-	}
+	
 	public long getFrameInterval() {
 		return frameInterval;
 	}
@@ -80,6 +69,18 @@ public class GameObject {
 	}
 	private void setLastFrameTime(long lastFrameTime) {
 		this.lastFrameTime = lastFrameTime;
+	}
+	public boolean isInteractable() {
+		return isInteractable;
+	}
+	public void setInteractable(boolean isInteractable) {
+		this.isInteractable = isInteractable;
+	}
+	public Boolean getIsCollidable() {
+		return isCollidable;
+	}
+	public void setIsCollidable(Boolean isCollidable) {
+		this.isCollidable = isCollidable;
 	}
 	
 	

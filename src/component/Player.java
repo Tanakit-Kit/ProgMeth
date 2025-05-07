@@ -70,7 +70,8 @@ public class Player {
 
     public void render(GraphicsContext gc) {
     	GameScreen.getInstance().clear();
-        GameScreen.getInstance().onEnter();
+        GameScreen.getInstance().render(GameScreen.getInstance().getGraphicsContext2D());
+        //SceneManager.drawOverlay(GameScreen.getInstance().getGraphicsContext2D());
     	gc.drawImage(playerImg, GameManager.positionX(playerXPos),GameManager.positionY(playerYPos), WIDTH, HEIGHT);
     }
     

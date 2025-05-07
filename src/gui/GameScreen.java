@@ -1,53 +1,111 @@
 package gui;
 
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
+import java.util.HashMap;
+
+import com.google.gson.Gson;
 
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
+import logic.AnimatedObject;
 import logic.GameManager;
-import logic.GameObject;
+import logic.MapData;
+import logic.StaticObjectDetail;
+
 
 public class GameScreen extends BaseSceneScreen{
 	
-	// ** TODO Change every field into GameObject Instance which kept in ArrayList<GameOBJECT> ##
-	private final ArrayList<GameObject> staticObject = new ArrayList<>();
-	private final ArrayList<GameObject> dynamicObject = new ArrayList<>();
-	private final String woodenTileURL = "image/basescene/wooden_tile_32x32.png";
-    private final String tableURL = "image/basescene/japanese_table_32x32.png";   	
-    private final String chairRightURL = "image/basescene/pixel_art_chair_32x32";
-    private final String chairLeftURL = "image/basescene/pixel_art_chair_32x32_flipped";
-	private final double table1XPos = 2 ;  
-	private final double table1YPos = 0;
-	private final double table2YPos = 0;
-	private final double table2XPos = 12;
-	private final double chair1LeftXPos = 1;
-	private final double chair1LeftYPos = 0;
-	private final double chair2LeftXPos = 11;
-	private final double chair2LeftYPos = 0;
-	private final double chair1RightXPos = 3;
-	private final double chair1RightYPos = 0;
-	private final double chair2RightXPos = 13;
-	private final double chair2RightYPos = 0;
+	private final ArrayList<AnimatedObject> dynamicObject = new ArrayList<>();
+	private ArrayList<ArrayList<String>> tiles ;
+	private ArrayList<ArrayList<String>> objects ;
+	private HashMap<String,StaticObjectDetail> staticObjectsDetail ; 
+	private HashMap<String,AnimatedObject> dynamicObjectsDetail ; 
+	private HashMap<String, Image> imageCache = new HashMap<>();
+
+
+	Gson gson = new Gson(); // GSON object it will read json data and that data will store in ArrayList
+	
 	
 	public static GameScreen instance;
 	private GameScreen() {
 		super();
 	}
-	public void addStaticObject() {
-		for(double i = 0 ; i < SceneManager.totalHorizontalTiles ; i++) {
-			for(double j = 0 ; j < SceneManager.totalVerticalTiles ; j++ ) {
-				staticObject.add(new GameObject("Tile",woodenTileURL,i,j));
-			}
+	public void addObject() {
+		try (InputStream is = getClass().getClassLoader().getResourceAsStream("map/map1.json")) {
+		    if (is == null) {
+		        System.out.println("[ERROR] map1.json not found!");
+		        return;
+		    }
+		    InputStreamReader reader = new InputStreamReader(is);
+		    MapData mapData = gson.fromJson(reader, MapData.class);
+		    this.tiles = mapData.getTiles();
+		    this.objects = mapData.getObjects();
+		    this.staticObjectsDetail = mapData.getStaticObjectsDetail();
+		    
+		    System.out.println("Tiles loaded? " + (tiles != null));
+		    System.out.println("Objects loaded? " + (objects != null));
+		    System.out.println("StaticObjectDetail loaded? " + (staticObjectsDetail != null));
+		    
+		} catch (IOException e) {
+		    e.printStackTrace();
 		}
-		staticObject.add(new GameObject("Table1",tableURL,table1XPos,table2YPos));
-		staticObject.add(new GameObject("Table2",tableURL,table2XPos,table2YPos));
-		staticObject.add(new GameObject("ChairLeft1",chairLeftURL,chair1LeftXPos,chair1LeftYPos));
-		staticObject.add(new GameObject("ChairLeft1",chairLeftURL,chair2LeftXPos,chair2LeftYPos));
-		staticObject.add(new GameObject("ChairRight1",chairRightURL,chair1RightXPos,chair1RightYPos));
-		staticObject.add(new GameObject("ChairRight1",chairRightURL,chair2RightXPos,chair2RightYPos));
+		
+	}
+	public void preloadImages() {
+	    for (String tileName : staticObjectsDetail.keySet()) {
+	        StaticObjectDetail detail = staticObjectsDetail.get(tileName);
+	        if (detail != null) {
+	            String url = detail.getStaticImageURL();
+	            Image img = SceneManager.imageLoader(url);
+	            imageCache.put(tileName, img);
+	        }
+	    }
+	}
+	
+	public void drawTiles(GraphicsContext gc) {
+		if (tiles == null) {
+	        System.out.println("[WARN] tiles is null → skipping drawTiles()");
+	        return;
+	    }
+		for (int row = 0; row < tiles.size(); row++) {
+	        for (int col = 0; col < tiles.get(row).size(); col++) {
+	            String tileName = tiles.get(row).get(col);
+	            if (tileName != null && !tileName.isEmpty()) {
+	                Image image = imageCache.get(tileName);
+	                if (image != null) {
+	                	gc.drawImage(imageCache.get(tileName),GameManager.positionX(col), GameManager.positionY(row));
+	                }
+	                else {
+	                    System.out.println("[WARN] Image not found in cache for tile: " + tileName);
+	                }
+	            }
+	        }
+	    }
+	}
 
-		
-		
-		
+	
+	public void drawObjects(GraphicsContext gc) {
+	    for (int row = 0; row < objects.size(); row++) {
+	        for (int col = 0; col < objects.get(row).size(); col++) {
+	            String objectName = objects.get(row).get(col);
+	            if (objectName != null && !objectName.isEmpty()) {
+	            	Image image = imageCache.get(objectName);
+	                if (image != null) {
+	                	gc.drawImage(imageCache.get(objectName),GameManager.positionX(col), GameManager.positionY(row));
+	                }
+	                else {
+	                    System.out.println("[WARN] Image not found in cache for tile: " + objectName);
+	                }
+	            }
+	        }
+	    }
+	}
+	public void drawDynamicObjects(GraphicsContext gc) {
+	   
 	}
 	public void addDynamicObject() {
 		
@@ -61,8 +119,8 @@ public class GameScreen extends BaseSceneScreen{
 
 	@Override
 	public void render(GraphicsContext gc) {
-		// TODO Auto-generated method stub
-		
+		drawTiles(gc);
+	    drawObjects(gc);
 	}
 
 	@Override
