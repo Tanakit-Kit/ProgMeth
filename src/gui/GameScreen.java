@@ -121,8 +121,8 @@ public class GameScreen extends BaseSceneScreen{
 	        for (int col = 0; col < objects.get(row).size(); col++) {
 	            String objectName = objects.get(row).get(col);
 	            if (objectName != null && !objectName.isEmpty()) {
-	            	if (objectName.equals("stove") || objectName.equals("sink") || objectName.equals("chiller")) {
-	            	    continue; // dynamic object → skip จาก drawObjects
+	            	if (dynamicObjectsDetail.containsKey(objectName)) {
+	            	    continue;
 	            	}
 	            	Image image = staticImageCache.get(objectName);
 	                if (image != null) {
@@ -137,7 +137,7 @@ public class GameScreen extends BaseSceneScreen{
 	}
 	public void drawDynamicObjects(GraphicsContext gc) {
 		for (AnimatedObject obj :  dynamicObjectCache.values()) {
-		    System.out.println("Drawing dynamic object: " + obj.getName() + " at (" + obj.getxPosition() + ", " + obj.getyPosition() + ")");
+		    //System.out.println("Drawing dynamic object: " + obj.getName() + " at (" + obj.getxPosition() + ", " + obj.getyPosition() + ")");
 	        Image frame = obj.getCurrentFrame(); // assume function
 	        gc.drawImage(frame,GameManager.positionX(obj.getxPosition()),GameManager.positionY(obj.getyPosition()));
 	    }
@@ -145,10 +145,10 @@ public class GameScreen extends BaseSceneScreen{
 	public void addDynamicObject() {
 	    for (String name : mapData.getDynamicObjectsDetail().keySet()) {
 	        DynamicObjectDetail detail = mapData.getDynamicObjectsDetail().get(name);
-	        System.out.println("Loading dynamic object: " + name);
+	        /*System.out.println("Loading dynamic object: " + name);
 	        System.out.println("Frames: " + detail.getFrames());
 	        System.out.println("X: " + detail.getX());
-	        System.out.println("Y: " + detail.getY());
+	        System.out.println("Y: " + detail.getY());*/ 
 	        AnimatedObject obj = new AnimatedObject(
 	            name,
 	            detail.getFrames(),
@@ -162,7 +162,60 @@ public class GameScreen extends BaseSceneScreen{
 	    }
 	}
 
-	
+	public boolean isCollision(double targetX, double targetY) {
+	    final double epsilon = 1e-6;
+	    final int playerWidth = 1;
+	    final int playerHeight = 1;
+
+	    int topRow = (int) Math.floor(targetY);
+	    int bottomRow = (int) Math.ceil(targetY + playerHeight) - 1;
+	    int leftCol = (int) Math.floor(targetX);
+	    int rightCol = (int) Math.ceil(targetX + playerWidth) - 1;
+
+
+	    System.out.println("[DEBUG] Checking collision:");
+	    System.out.println(" - LeftCol: " + leftCol + ", RightCol: " + rightCol);
+	    System.out.println(" - TopRow: " + topRow + ", BottomRow: " + bottomRow);
+
+	    if (isTileCollidable(leftCol, topRow) ||
+	        isTileCollidable(rightCol, topRow) ||
+	        isTileCollidable(leftCol, bottomRow) ||
+	        isTileCollidable(rightCol, bottomRow)) {
+	        return true;
+	    }
+	    for (AnimatedObject obj : dynamicObject) {
+	        int objRow = (int) obj.getyPosition();
+	        int objCol = (int) obj.getxPosition();
+
+	        if ((objRow >= topRow && objRow <= bottomRow) && (objCol >= leftCol && objCol <= rightCol)) {
+	            if (obj.getIsCollidable()) {
+	                System.out.println("[DEBUG] COLLISION DYNAMIC: " + obj.getName());
+	                return true;
+	            }
+	        }
+	    }
+	    return false;
+	}
+
+
+	public boolean isTileCollidable(int col, int row) {
+	    if (row < 0 || row >= objects.size()) return true; // out of bounds → ถือว่าชน
+	    if (col < 0 || col >= objects.get(row).size()) return true; // out of bounds → ถือว่าชน
+
+	    String objectName = objects.get(row).get(col);
+
+	    System.out.println("[DEBUG] Static object at (" + row + "," + col + "): " + objectName);
+
+	    if (objectName != null && !objectName.isEmpty()) {
+	        StaticObjectDetail detail = staticObjectsDetail.get(objectName);
+	        if (detail != null && detail.isCollidable()) {
+	            System.out.println("[DEBUG] COLLISION STATIC: " + objectName);
+	            return true;
+	        }
+	    }
+	   
+	    return false;
+	}
 	@Override
 	public void update(GraphicsContext gc) {
 		// TODO Auto-generated method stub

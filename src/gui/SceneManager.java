@@ -52,7 +52,6 @@ public class SceneManager extends Canvas{
         getPrimaryStage().setTitle(gameName);
         Platform.runLater(() -> {
             GameScreen.getInstance().render(GameScreen.getInstance().getGraphicsContext2D());
-            SceneManager.startGameTimer(GameScreen.getInstance().getGraphicsContext2D());
         });
         getPrimaryStage().show();
   
@@ -72,6 +71,7 @@ public class SceneManager extends Canvas{
         Player.getInstance().render(GameScreen.getInstance().gc);
         keyboardChecker = new KeyboardController();
         updatePlayerMove();
+        SceneManager.startGameTimer(GameScreen.getInstance().getGraphicsContext2D());
     	}
     
     public static Image imageLoader(String url) {
@@ -151,8 +151,6 @@ public class SceneManager extends Canvas{
     
     //For Text and Score board
     public static void drawOverlay(GraphicsContext gc) {
-        gc.clearRect(0, 0, 150, 40); // Clear previous text
-
         gc.setFont(javafx.scene.text.Font.font("Arial", 16));
         gc.setFill(javafx.scene.paint.Color.BLACK);
         

@@ -1,5 +1,6 @@
 package logic;
 
+import gui.GameScreen;
 import gui.SceneManager;
 
 public class GameManager {
@@ -19,10 +20,7 @@ public class GameManager {
 	}
 	
 	public static boolean isIllegalMove(double newPlayerXPos, double newPlayerYPos) {
-		if ((positionX(newPlayerXPos) < positionX(rightBorder) || positionX(newPlayerXPos) > positionX(leftBorder)) && (positionY(newPlayerYPos) > positionY(topBorder)+SceneManager.topPadding) || positionY(newPlayerYPos)  < positionY(buttomBorder)+SceneManager.topPadding) {
-			return true;
-		}
-		return false;
+		return GameScreen.getInstance().isCollision(newPlayerXPos,newPlayerYPos);
 	}
 	public static void startGame() {
 	    //resetGame(); // Optional: resets score, time, etc.
@@ -45,6 +43,8 @@ public class GameManager {
 	public static int getTimeLeft() {
 	    return timeLeft;
 	}
+
+	
 
 	public static void decrementTime() {
 	    timeLeft--;

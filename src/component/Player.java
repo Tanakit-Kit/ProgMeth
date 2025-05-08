@@ -8,14 +8,13 @@ import logic.GameManager;
 
 import java.util.Map;
 
-import gui.GameScreen;
 import gui.SceneManager;
 
 public class Player {
     //Field
 	private double playerXPos, playerYPos;
     private final int WIDTH = 32, HEIGHT = 32 , startXPos =  7, startYPos = 3;
-    private double speed = 0.1;
+    private double speed = 0.05;
     private Image playerImg;
     private boolean isHoldingItem;
     //Singleton Object
@@ -52,9 +51,12 @@ public class Player {
             	newPlayerXPos += speed;
                 break;
         	}
-        	System.out.println(GameManager.isIllegalMove(newPlayerXPos, newPlayerYPos));
+        	System.out.println(newPlayerXPos);
+        	System.out.println(newPlayerYPos);
 
-        if (GameManager.isIllegalMove(newPlayerXPos, newPlayerYPos)) {
+        	System.out.println(GameManager.isIllegalMove(newPlayerXPos, newPlayerYPos) );
+
+        if (!GameManager.isIllegalMove(newPlayerXPos, newPlayerYPos)) {
             Player.getInstance().setPlayerXPos(newPlayerXPos); 
             Player.getInstance().setPlayerYPos(newPlayerYPos);
             }
