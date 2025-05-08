@@ -32,9 +32,13 @@ public class SceneManager extends Canvas{
     private static Scene presentScene;
     private static final MainMenuScreen menuScreen = new MainMenuScreen();
     //There are more scene.
+    private static final ChillerScene chillerScene = new ChillerScene();
     
+    private static AnimationTimer playerMoveTimer;    
+    private static boolean gameTimerStarted = false;
     
-        
+    private static final CookingWaitScene cookingWaitScene = new CookingWaitScene();
+    
     //Method
     public void initialize(Stage stage) {
     	setPrimaryStage(stage);
@@ -75,6 +79,31 @@ public class SceneManager extends Canvas{
         SceneManager.startGameTimer(GameScreen.getInstance().getGraphicsContext2D());
     	}
     
+    public static void switchToChillerScene() {
+    	if (playerMoveTimer != null) {
+    	    playerMoveTimer.stop();
+    	}
+        StackPane root = new StackPane();
+        chillerScene.onEnter(); // Setup screen visuals and click logic
+        root.getChildren().add(chillerScene);
+        Scene scene = new Scene(root, canvaWidth, canvaHeight);
+        setPresentScene(scene);
+        getPrimaryStage().setScene(scene);
+    }
+    
+    public static void switchToCookingWaitScene() {
+    	if (playerMoveTimer != null) {
+    	    playerMoveTimer.stop();
+    	}
+        StackPane root = new StackPane();
+        root.getChildren().add(cookingWaitScene);
+        cookingWaitScene.onEnter();
+
+        Scene cookingScene = new Scene(root, canvaWidth, canvaHeight);
+        setPresentScene(cookingScene);
+        getPrimaryStage().setScene(cookingScene);
+    }
+    
     public static Image imageLoader(String url) {
 		System.out.println(ClassLoader.getSystemResource(url).toString());
     	return new Image(ClassLoader.getSystemResource(url).toString());
@@ -84,7 +113,7 @@ public class SceneManager extends Canvas{
     //Listening to keyboard input
     public static void updatePlayerMove(){
        //Keyboard Updater; using for updating position
-    	AnimationTimer timer = new AnimationTimer() {
+    	playerMoveTimer  = new AnimationTimer() {
     	    @Override
     	    public void handle(long now) {
     	        if (GameManager.isGameEnded()) {
@@ -114,7 +143,27 @@ public class SceneManager extends Canvas{
     	            Player.getInstance().updateAnimation(Direction.LEFT);
     	            System.out.println("Left");
     	            System.out.println(Player.getInstance().getPlayerXPos());
+    	        } else if (keyboardChecker.isInteraction()) {
+    	        	if(GameScreen.getInstance().getHitChecker() != null) {
+    	        		if(GameScreen.getInstance().getHitChecker().contains("stove")) {
+    	        			if (Player.getInstance().isHolding("Pork")) {
+    	        				GameManager.setCookingResult("Cooked Pork");    
+    	        			    Player.getInstance().setHeldItem(null);         
+    	        			    SceneManager.switchToCookingWaitScene();      
+        	        		}
+    	        		}
+    	        		
+    	        		else if (GameScreen.getInstance().getHitChecker().contains("chiller")) {
+    	        		    System.out.println("Player is Hitting Chiller");
+    	        		    switchToChillerScene();
+    	    
+    	        		}
+    	        	}
+    	        	else {
+    	        		System.out.println("Please interact with something");
+    	        	}
     	        }
+    	        
 
     	        // clearRect หรือ background draw ควรอยู่ที่นี่ด้วยถ้าใช้
     	        
@@ -123,19 +172,20 @@ public class SceneManager extends Canvas{
     	        drawOverlay(GameScreen.getInstance().gc);
     	    }
     	};
-    	timer.start();
+    	playerMoveTimer.start();
 
     	
     }
     public static void startGameTimer(GraphicsContext gc) {
+        if (gameTimerStarted) return; // Already started, skip
+        gameTimerStarted = true;
+
         Thread timerThread = new Thread(() -> {
             while (GameManager.getTimeLeft() > 0) {
                 try {
                     Thread.sleep(1000);
                     GameManager.decrementTime();
-                    GameManager.addScore(1);
-                    //TODO uncomment this//System.out.println(GameManager.getTimeLeft());
-
+                    Platform.runLater(() -> drawOverlay(gc));
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }
@@ -143,9 +193,10 @@ public class SceneManager extends Canvas{
 
             Platform.runLater(() -> {
                 drawOverlay(gc); // final update
-                // Optional: show Game Over or Result screen
+                // Optional: show Game Over
             });
         });
+
         timerThread.setDaemon(true);
         timerThread.start();
     }
@@ -157,9 +208,18 @@ public class SceneManager extends Canvas{
         
         String timerText = String.format("Time: %02d:%02d", GameManager.getTimeLeft() / 60, GameManager.getTimeLeft() % 60);
         String scoreText = "Score: " + GameManager.getScore();
+        String holdingItem;
+        
+        if(Player.getInstance().getHeldItem() == null) {
+        	holdingItem = "Hand: Empty";
+        }
+        else {
+        	holdingItem = "Hand: " + Player.getInstance().getHeldItem();
+        }
 
         gc.fillText(timerText, 10, 20);
         gc.fillText(scoreText, 10, 40);
+        gc.fillText(holdingItem, 10, 60);
     }
 
     

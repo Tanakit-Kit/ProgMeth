@@ -27,6 +27,7 @@ public class GameScreen extends BaseSceneScreen{
 	private HashMap<String, Image> staticImageCache = new HashMap<>();
 	private HashMap<String, AnimatedObject> dynamicObjectCache = new HashMap<>();
 	private MapData mapData;  
+	private String hitChecker;
 
 
 
@@ -231,10 +232,13 @@ public class GameScreen extends BaseSceneScreen{
 	        if (playerRight > objLeft && playerLeft < objRight &&
 	            playerBottom > objTop && playerTop < objBottom) {
 	            System.out.println("[DEBUG] COLLISION DYNAMIC: " + obj.getName());
+	            setHitChecker(obj.getName());
+	            System.out.println(getHitChecker());
 	            return true;
 	        }
 	    }
-
+	    setHitChecker(null);
+	    System.out.println(getHitChecker());
 	    return false; // ไม่ชนอะไรเลย
 	}
 
@@ -270,6 +274,12 @@ public class GameScreen extends BaseSceneScreen{
 			GameScreen.instance = new GameScreen();
 		}
 		return GameScreen.instance;
+	}
+	public String getHitChecker() {
+		return hitChecker;
+	}
+	public void setHitChecker(String hitChecker) {
+		this.hitChecker = hitChecker;
 	}
 	
 	

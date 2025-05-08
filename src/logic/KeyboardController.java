@@ -10,6 +10,7 @@ public class KeyboardController {
 	private boolean downPressed = false;
 	private boolean leftPressed = false;
 	private boolean rightPressed = false;
+	private boolean interaction = false;
 	//Constructor
 	public KeyboardController() {
 		keyboardChecker();
@@ -36,6 +37,9 @@ public class KeyboardController {
                 if (e.getCode() == KeyCode.D) {
                     rightPressed = true;
                 }
+                if (e.getCode() == KeyCode.E) {
+                    interaction = true;
+                }
               
             }
 
@@ -57,6 +61,9 @@ public class KeyboardController {
                 if (e.getCode() == KeyCode.D) {
                     rightPressed = false;
                 }
+                if (e.getCode() == KeyCode.E) {
+                    interaction = false;
+                }
                
             }
         });
@@ -76,5 +83,9 @@ public class KeyboardController {
     public boolean isRightPressed() {
         return rightPressed;
     }
+    
+	public boolean isInteraction() {
+		return interaction;
+	}
 	
 }

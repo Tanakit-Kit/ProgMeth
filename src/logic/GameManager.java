@@ -8,46 +8,85 @@ public class GameManager {
 	private final static int leftBorder = 1;
 	private final static int topBorder = 1;
 	private final static int buttomBorder = 6;
-	public static boolean isGameEnded = false;
+	private static boolean isGameEnded = false;
+	private static boolean gameStarted = false;
 	private static int score = 0;
 	private static int timeLeft = 300;
 	
+	private static String cookingResult = null;
+
+	// === Position Calculators ===
 	public static double positionX(double playerXPos) {
 		return playerXPos * SceneManager.pixelSize;
 	}
+
 	public static double positionY(double playerYPos) {
 		return playerYPos * SceneManager.pixelSize + SceneManager.topPadding;
 	}
-	
+
+	// === Movement Checker ===
 	public static boolean isIllegalMove(double newPlayerXPos, double newPlayerYPos) {
-		return GameScreen.getInstance().isCollision(newPlayerXPos,newPlayerYPos);
+		return GameScreen.getInstance().isCollision(newPlayerXPos, newPlayerYPos);
 	}
+
+	// === Game Lifecycle ===
 	public static void startGame() {
-	    //resetGame(); // Optional: resets score, time, etc.
-	    SceneManager.switchToGameScreen();
+		if (!gameStarted) {
+			resetGame(); // Reset everything on first start
+			gameStarted = true;
+		}
+		SceneManager.switchToGameScreen();
 	}
+
+	public static void resetGame() {
+		score = 0;
+		timeLeft = 300;
+		isGameEnded = false;
+		gameStarted = false;
+	}
+
 	public static boolean isGameEnded() {
-        return isGameEnded;
-    }
-	public static void setIsGameEnded(boolean isGameEnded){
-        GameManager.isGameEnded = isGameEnded;
-    }
+		return isGameEnded;
+	}
+
+	public static void setIsGameEnded(boolean isEnded) {
+		GameManager.isGameEnded = isEnded;
+	}
+
+	public static boolean isGameStarted() {
+		return gameStarted;
+	}
+
+	public static void setGameStarted(boolean started) {
+		GameManager.gameStarted = started;
+	}
+
+	// === Timer & Score ===
 	public static int getScore() {
-	    return score;
+		return score;
 	}
 
 	public static void addScore(int value) {
-	    score += value;
+		score += value;
 	}
 
 	public static int getTimeLeft() {
-	    return timeLeft;
+		return timeLeft;
 	}
-
-	
 
 	public static void decrementTime() {
-	    timeLeft--;
+		if (timeLeft > 0) timeLeft--;
 	}
 	
+	public static void setCookingResult(String item) {
+	    cookingResult = item;
+	}
+
+	public static String getCookingResult() {
+	    return cookingResult;
+	}
+
+	public static void clearCookingResult() {
+	    cookingResult = null;
+	}
 }
