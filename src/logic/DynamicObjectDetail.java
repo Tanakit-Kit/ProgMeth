@@ -4,8 +4,8 @@ public class DynamicObjectDetail {
 	private String[]  imageFrameURL;
     private double x;
     private double y;
-    private boolean interactable;
-    private boolean collidable;
+    private boolean isInteractable;
+    private boolean isCollidable;
     private long frameInterval;
 
 	public String[] getFrames() {
@@ -26,17 +26,18 @@ public class DynamicObjectDetail {
 	public void setY(double y) {
 		this.y = y;
 	}
+	
 	public boolean isInteractable() {
-		return interactable;
+		return isInteractable;
 	}
-	public void setInteractable(boolean interactable) {
-		this.interactable = interactable;
+	public void setInteractable(boolean isInteractable) {
+		this.isInteractable = isInteractable;
 	}
 	public boolean isCollidable() {
-		return collidable;
+		return isCollidable;
 	}
-	public void setCollidable(boolean collidable) {
-		this.collidable = collidable;
+	public void setCollidable(boolean isCollidable) {
+		this.isCollidable = isCollidable;
 	}
 	public long getFrameInterval() {
 		return frameInterval;

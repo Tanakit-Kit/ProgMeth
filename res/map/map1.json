@@ -14,8 +14,8 @@
         ["","","","","","","","","","","","","","",""],
         ["glass","glass","glass","glass","glass","glass","glass","foodDeliveryChannel","glass","glass","glass","glass","glass","glass","glass"],
         ["trashcan","","","","","","","","","","","","","","trashcan"],
-        ["counter","","","longtable","","","","","longtable","","","","","","counter"],
-        ["rollingMat","","","longtable","","","","","longtable","","","","","","counterWithChoppingBoard"],
+        ["counter","","","table","table","","","","","","table","table","","","counter"],
+        ["rollingMat","","","table","table","","","","","","table","table","","","counterWithChoppingBoard"],
         ["counter","","","","","","","","","","","","","","chiller1"],
         ["counter","counter","stove1","sink1","counter","sink2","stove2","counter","stove3","sink3","counter","sink4","stove4","counter","counter"]
     ]

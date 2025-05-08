@@ -19,7 +19,7 @@ import logic.StaticObjectDetail;
 
 public class GameScreen extends BaseSceneScreen{
 	
-	private final ArrayList<AnimatedObject> dynamicObject = new ArrayList<>();
+	private ArrayList<AnimatedObject> dynamicObject = new ArrayList<>();
 	private ArrayList<ArrayList<String>> tiles ;
 	private ArrayList<ArrayList<String>> objects ;
 	private HashMap<String,StaticObjectDetail> staticObjectsDetail ; 
@@ -80,6 +80,12 @@ public class GameScreen extends BaseSceneScreen{
 		    if (detail.getFrames() == null) {
 		        System.out.println("[ERROR] Frames is null for object: " + objectName);
 		    }
+	        /*System.out.println("Frames: " + detail.getFrames());
+	        System.out.println("Gu wang wa tong nee ja mai false na iSus ");
+	        System.out.println("X: " + detail.getX());
+	        System.out.println("Y: " + detail.getY());
+	        System.out.println("isInteractable" + detail.isInteractable());
+	        System.out.println("isCollidable" + detail.isCollidable());*/
 		    AnimatedObject obj = new AnimatedObject(
 		        objectName,
 		        detail.getImageFrameURL(),  // array frame
@@ -147,8 +153,11 @@ public class GameScreen extends BaseSceneScreen{
 	        DynamicObjectDetail detail = mapData.getDynamicObjectsDetail().get(name);
 	        /*System.out.println("Loading dynamic object: " + name);
 	        System.out.println("Frames: " + detail.getFrames());
+	        System.out.println("I sus why is false kuy i here ");
 	        System.out.println("X: " + detail.getX());
-	        System.out.println("Y: " + detail.getY());*/ 
+	        System.out.println("Y: " + detail.getY());
+	        System.out.println("isInteractable" + detail.isInteractable());
+	        System.out.println("isCollidable" + detail.isCollidable());*/
 	        AnimatedObject obj = new AnimatedObject(
 	            name,
 	            detail.getFrames(),
@@ -163,59 +172,72 @@ public class GameScreen extends BaseSceneScreen{
 	}
 
 	public boolean isCollision(double targetX, double targetY) {
-	    final double epsilon = 1e-6;
-	    final int playerWidth = 1;
-	    final int playerHeight = 1;
+	    // ขนาดของ player (1 tile)
+	    double playerWidth = 0.9;
+	    double playerHeight = 0.9;
 
-	    int topRow = (int) Math.floor(targetY);
-	    int bottomRow = (int) Math.ceil(targetY + playerHeight) - 1;
-	    int leftCol = (int) Math.floor(targetX);
-	    int rightCol = (int) Math.ceil(targetX + playerWidth) - 1;
+	    // hitbox ของ player
+	    double playerLeft = targetX;
+	    double playerRight = targetX + playerWidth;
+	    double playerTop = targetY;
+	    double playerBottom = targetY + playerHeight;
 
+	    System.out.println("[DEBUG] Player hitbox: (" + playerLeft + "," + playerTop + ") to (" + playerRight + "," + playerBottom + ")");
 
-	    System.out.println("[DEBUG] Checking collision:");
-	    System.out.println(" - LeftCol: " + leftCol + ", RightCol: " + rightCol);
-	    System.out.println(" - TopRow: " + topRow + ", BottomRow: " + bottomRow);
-
-	    if (isTileCollidable(leftCol, topRow) ||
-	        isTileCollidable(rightCol, topRow) ||
-	        isTileCollidable(leftCol, bottomRow) ||
-	        isTileCollidable(rightCol, bottomRow)) {
-	        return true;
-	    }
-	    for (AnimatedObject obj : dynamicObject) {
-	        int objRow = (int) obj.getyPosition();
-	        int objCol = (int) obj.getxPosition();
-
-	        if ((objRow >= topRow && objRow <= bottomRow) && (objCol >= leftCol && objCol <= rightCol)) {
-	            if (obj.getIsCollidable()) {
-	                System.out.println("[DEBUG] COLLISION DYNAMIC: " + obj.getName());
+	    // 1️⃣ ตรวจ collision กับ STATIC OBJECTS (เช็ค tile ใน map)
+	    int leftTile = (int) Math.floor(playerLeft);
+	    int rightTile = (int) Math.floor(playerRight);
+	    int topTile = (int) Math.floor(playerTop);
+	    int bottomTile = (int) Math.floor(playerBottom);
+	    for (int row = topTile; row <= bottomTile; row++) {
+	        for (int col = leftTile; col <= rightTile; col++) {
+	            if (row < 0 || row >= objects.size() || col < 0 || col >= objects.get(row).size()) {
+	                // ออกนอกขอบ map → ชน
+	                System.out.println("[DEBUG] OUT OF BOUNDS at (" + row + "," + col + ")");
 	                return true;
+	            }
+
+	            String objectName = objects.get(row).get(col);
+	            if (objectName != null && !objectName.isEmpty()) {
+	                StaticObjectDetail detail = staticObjectsDetail.get(objectName);
+	                //System.out.println(objectName);
+	                if (detail != null && detail.isCollidable()) {
+	                    // hitbox ของ tile
+	                    double objLeft = col;
+	                    double objRight = col + 1.0;
+	                    double objTop = row;
+	                    double objBottom = row + 1.0;
+
+	                    if (playerRight > objLeft && playerLeft < objRight &&
+	                        playerBottom > objTop && playerTop < objBottom) {
+	                        System.out.println("[DEBUG] COLLISION STATIC at (" + row + "," + col + "): " + objectName);
+	                        return true;
+	                    }
+	                }
 	            }
 	        }
 	    }
-	    return false;
-	}
 
+	    // 2️⃣ ตรวจ collision กับ DYNAMIC OBJECTS
+	    for (AnimatedObject obj : dynamicObject) {
+	    	if (!obj.getIsCollidable()) continue; // ถ้า object นี้ไม่ชนได้ → ข้าม
 
-	public boolean isTileCollidable(int col, int row) {
-	    if (row < 0 || row >= objects.size()) return true; // out of bounds → ถือว่าชน
-	    if (col < 0 || col >= objects.get(row).size()) return true; // out of bounds → ถือว่าชน
+	        // hitbox ของ dynamic object
+	        double objLeft = obj.getxPosition();
+	        double objRight = obj.getxPosition() + 1.0;
+	        double objTop = obj.getyPosition();
+	        double objBottom = obj.getyPosition() + 1.0;
 
-	    String objectName = objects.get(row).get(col);
-
-	    System.out.println("[DEBUG] Static object at (" + row + "," + col + "): " + objectName);
-
-	    if (objectName != null && !objectName.isEmpty()) {
-	        StaticObjectDetail detail = staticObjectsDetail.get(objectName);
-	        if (detail != null && detail.isCollidable()) {
-	            System.out.println("[DEBUG] COLLISION STATIC: " + objectName);
+	        if (playerRight > objLeft && playerLeft < objRight &&
+	            playerBottom > objTop && playerTop < objBottom) {
+	            System.out.println("[DEBUG] COLLISION DYNAMIC: " + obj.getName());
 	            return true;
 	        }
 	    }
-	   
-	    return false;
+
+	    return false; // ไม่ชนอะไรเลย
 	}
+
 	@Override
 	public void update(GraphicsContext gc) {
 		// TODO Auto-generated method stub

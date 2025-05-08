@@ -45,6 +45,7 @@ public class SceneManager extends Canvas{
     	GameScreen.getInstance().addObject(); // Download from Json 
     	GameScreen.getInstance().preloadStaticImages(); // Download to cached prevent lag * *
     	GameScreen.getInstance().preloadDynamicObjects();
+    	GameScreen.getInstance().addDynamicObject();
     	Scene baseScene = new Scene(root,canvaWidth,canvaHeight);
     	setPresentScene(baseScene);
     	getPrimaryStage().setScene(getPresentScene());
@@ -133,7 +134,7 @@ public class SceneManager extends Canvas{
                     Thread.sleep(1000);
                     GameManager.decrementTime();
                     GameManager.addScore(1);
-                    System.out.println(GameManager.getTimeLeft());
+                    //TODO uncomment this//System.out.println(GameManager.getTimeLeft());
 
                 } catch (InterruptedException e) {
                     e.printStackTrace();

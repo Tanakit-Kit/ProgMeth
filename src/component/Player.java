@@ -4,7 +4,10 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import logic.Direction;
 import logic.GameManager;
-
+import Station.Bowl;
+import Station.Pot;
+import Station.ServingStation;
+import interfaces.Item;
 
 import java.util.Map;
 
@@ -16,7 +19,7 @@ public class Player {
     private final int WIDTH = 32, HEIGHT = 32 , startXPos =  7, startYPos = 3;
     private double speed = 0.05;
     private Image playerImg;
-    private boolean isHoldingItem;
+    private String heldItem = null;
     //Singleton Object
     private static Player instance;
     // Animation states
@@ -77,7 +80,7 @@ public class Player {
     	setPlayerXPos(startXPos);
         setPlayerYPos(startYPos);
         setSpeed(speed);
-        setHoldingItem(false);        
+        setHeldItem(null);         
         setPlayerImg(getAnimations().get(Direction.DOWN)); // Default animation
         
     }
@@ -115,13 +118,22 @@ public class Player {
 		this.speed = speed;
 	}
 
-	public boolean isHoldingItem() {
-		return isHoldingItem;
-	}
+	 public String getHeldItem() {
+	        return heldItem;
+	    }
 
-	public void setHoldingItem(boolean isHoldingItem) {
-		this.isHoldingItem = isHoldingItem;
-	}
+	 public void setHeldItem(String heldItem) {
+	        this.heldItem = heldItem;
+	    }
+
+	 public boolean isHolding(String item) {
+	        return heldItem != null && heldItem.equals(item);
+	    }
+
+	 public boolean isEmptyHanded() {
+	        return heldItem == null;
+	    }
+	    
 
 	public Image getPlayerImg() {
 		return playerImg;
