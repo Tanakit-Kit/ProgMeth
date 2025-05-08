@@ -13,11 +13,11 @@
         ["","chairleft","table","chairright","","","","","","","","chairleft","table","chairright",""],
         ["","","","","","","","","","","","","","",""],
         ["glass","glass","glass","glass","glass","glass","glass","foodDeliveryChannel","glass","glass","glass","glass","glass","glass","glass"],
-        ["trashcan","","","","","","","playerSprite","","","","","","","trashcan"],
-        ["counter","","","longtable","longtable","longtable","longtable","","longtable","longtable","longtable","longtable","","","counter"],
-        ["rollingMat","","","longtable","longtable","longtable","longtable","","longtable","longtable","longtable","longtable","","","counterWithChoppingBoard"],
-        ["counter","","","","","","","","","","","","","","chiller"],
-        ["counter","counter","stove","sink","counter","sink","stove","counter","stove","sink","counter","sink","stove","counter","counter"]
+        ["trashcan","","","","","","","","","","","","","","trashcan"],
+        ["counter","","","longtable","","","","","longtable","","","","","","counter"],
+        ["rollingMat","","","longtable","","","","","longtable","","","","","","counterWithChoppingBoard"],
+        ["counter","","","","","","","","","","","","","","chiller1"],
+        ["counter","counter","stove1","sink1","counter","sink2","stove2","counter","stove3","sink3","counter","sink4","stove4","counter","counter"]
     ]
     ,"staticObjectsDetail" : {
         "woodenTile" : {
@@ -63,13 +63,6 @@
             "staticImageURL":"image/basescene/pixel_art_delivery_hatch_32x32.png",
             "isCollidable":true
         }
-    }
-    
-    ,"dynamicObjectsDetail" : {
-        "playerSprite" : {
-            "name":"playerSprite",
-            "staticImageURL":"image/Player/Playerfacingsouth.png"
-        }
         ,
         "counter" : {
             "name":"counter",
@@ -84,31 +77,9 @@
             "isCollidable":true,
             "isInteractable":true
         }
-        ,
-        "chiller" : {
-            "name":"refrigerator",
-            "imageFrameURL":["image/basescene/chiller_closed_32x32","image/basescene/chiller_open_32x32"],
-            "isCollidable":true,
-            "isInteractable":true
-        }
-        ,
-        "stove" : {
-            "name":"stove",
-            "imageFrameURL":["image/basescene/stove_off_32x32_transparent.png","image/basescene/stove_on_32x32_transparent.png"],
-            "isCollidable":true,
-            "isInteractable":true
-        }
-        ,
-        "sink" : {
-            "name":"sink",
-            "imageFrameURL":["image/basescene/sink_closed_32x32_transparent.png","image/basescene/sink_open_32x32_transparent.png"],
-            "isCollidable":true,
-            "isInteractable":true
-        }
-        ,
-        "rollingMat" : {
+        ,"rollingMat" : {
             "name":"rollingMat",
-            "staticImageURL":"image/basescene/pixel_art_rolling_mat_32x32.png",
+            "staticImageURL":"image/basescene/rolling_mat_yellow_32x32_transparent.png",
             "isCollidable":true,
             "isInteractable":true
         }
@@ -118,10 +89,107 @@
             "isCollidable":true,
             "isInteractable":true
         }
+    }
+    
+    ,"dynamicObjectsDetail" : {
+        "stove1": {
+        "name": "stove",
+        "imageFrameURL": [
+            "image/basescene/stove_off_32x32_transparent.png",
+            "image/basescene/stove_on_32x32_transparent.png"
+        ],
+        "isCollidable": true,
+        "isInteractable": true,
+        "x": 2,
+        "y": 7
+    },"stove2": {
+        "name": "stove",
+        "imageFrameURL": [
+            "image/basescene/stove_off_32x32_transparent.png",
+            "image/basescene/stove_on_32x32_transparent.png"
+        ],
+        "isCollidable": true,
+        "isInteractable": true,
+        "x": 6,
+        "y": 7
+    },"stove3": {
+        "name": "stove",
+        "imageFrameURL": [
+            "image/basescene/stove_off_32x32_transparent.png",
+            "image/basescene/stove_on_32x32_transparent.png"
+        ],
+        "isCollidable": true,
+        "isInteractable": true,
+        "x": 8,
+        "y": 7
+    },"stove4": {
+        "name": "stove",
+        "imageFrameURL": [
+            "image/basescene/stove_off_32x32_transparent.png",
+            "image/basescene/stove_on_32x32_transparent.png"
+        ],
+        "isCollidable": true,
+        "isInteractable": true,
+        "x": 12,
+        "y": 7
+    },
+    "sink1": {
+        "name": "sink",
+        "imageFrameURL": [
+            "image/basescene/sink_closed_32x32_transparent.png",
+            "image/basescene/sink_open_32x32_transparent.png"
+        ],
+        "isCollidable": true,
+        "isInteractable": true,
+        "x": 3,
+        "y": 7
+    },"sink2": {
+        "name": "sink",
+        "imageFrameURL": [
+            "image/basescene/sink_closed_32x32_transparent.png",
+            "image/basescene/sink_open_32x32_transparent.png"
+        ],
+        "isCollidable": true,
+        "isInteractable": true,
+        "x": 5,
+        "y": 7
+    },"sink3": {
+        "name": "sink",
+        "imageFrameURL": [
+            "image/basescene/sink_closed_32x32_transparent.png",
+            "image/basescene/sink_open_32x32_transparent.png"
+        ],
+        "isCollidable": true,
+        "isInteractable": true,
+        "x": 9,
+        "y": 7
+    },"sink4": {
+        "name": "sink",
+        "imageFrameURL": [
+            "image/basescene/sink_closed_32x32_transparent.png",
+            "image/basescene/sink_open_32x32_transparent.png"
+        ],
+        "isCollidable": true,
+        "isInteractable": true,
+        "x": 11,
+        "y": 7
+    },
+    "chiller1": {
+        "name": "chiller",
+        "imageFrameURL": [
+            "image/basescene/chiller_closed_32x32.png",
+            "image/basescene/chiller_open_32x32.png"
+        ],
+        "isCollidable": true,
+        "isInteractable": true,
+        "x": 14,
+        "y": 6
+        
         
 
     }
 
 
 
+}
 }

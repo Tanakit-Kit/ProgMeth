@@ -43,8 +43,8 @@ public class SceneManager extends Canvas{
     	root.getChildren().add(menuScreen); // Change to BaseScreen Later    
         menuScreen.onEnter();
     	GameScreen.getInstance().addObject(); // Download from Json 
-    	GameScreen.getInstance().preloadImages();// Download to cached prevent lag * *
-
+    	GameScreen.getInstance().preloadStaticImages(); // Download to cached prevent lag * *
+    	GameScreen.getInstance().preloadDynamicObjects();
     	Scene baseScene = new Scene(root,canvaWidth,canvaHeight);
     	setPresentScene(baseScene);
     	getPrimaryStage().setScene(getPresentScene());
@@ -52,6 +52,7 @@ public class SceneManager extends Canvas{
         getPrimaryStage().setTitle(gameName);
         Platform.runLater(() -> {
             GameScreen.getInstance().render(GameScreen.getInstance().getGraphicsContext2D());
+            SceneManager.startGameTimer(GameScreen.getInstance().getGraphicsContext2D());
         });
         getPrimaryStage().show();
   
@@ -89,8 +90,9 @@ public class SceneManager extends Canvas{
     	            this.stop(); // หยุด timer ถ้าเกมจบ
     	            return;
     	        }
-    	        GameScreen.getInstance().clear();
-    	        GameScreen.getInstance().onEnter();
+    	        GameScreen.getInstance().clear(); // clear scene
+    	        //1. render background map ก่อน
+                GameScreen.getInstance().render(GameScreen.getInstance().getGraphicsContext2D());
     	        if (keyboardChecker.isUpPressed()) {
     	            Player.getInstance().move(Direction.UP);
     	            Player.getInstance().updateAnimation(Direction.UP);
@@ -114,6 +116,7 @@ public class SceneManager extends Canvas{
     	        }
 
     	        // clearRect หรือ background draw ควรอยู่ที่นี่ด้วยถ้าใช้
+    	        
     	        Player.getInstance().render(GameScreen.getInstance().gc);
     	        //Draw Timer and Score board
     	        drawOverlay(GameScreen.getInstance().gc);

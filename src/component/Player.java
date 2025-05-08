@@ -2,7 +2,6 @@ package component;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
-import javafx.scene.input.KeyCode;
 import logic.Direction;
 import logic.GameManager;
 
@@ -69,9 +68,6 @@ public class Player {
     }
 
     public void render(GraphicsContext gc) {
-    	GameScreen.getInstance().clear();
-        GameScreen.getInstance().render(GameScreen.getInstance().getGraphicsContext2D());
-        //SceneManager.drawOverlay(GameScreen.getInstance().getGraphicsContext2D());
     	gc.drawImage(playerImg, GameManager.positionX(playerXPos),GameManager.positionY(playerYPos), WIDTH, HEIGHT);
     }
     

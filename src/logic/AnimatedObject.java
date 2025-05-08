@@ -1,5 +1,7 @@
 package logic;
+import gui.SceneManager;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
 
 public class AnimatedObject {
 	private String name;
@@ -8,9 +10,12 @@ public class AnimatedObject {
 	private double xPosition;
 	private double yPosition;
 	private boolean isInteractable;
-	private long frameInterval;
+	private long frameInterval = 100_000_000; // default 10 fps
 	private long lastFrameTime;
 	private Boolean isCollidable;
+	private Image[] frames;
+	private int currentFrameIndex = 0;
+
 
 	//For Dynamic Object
 	public AnimatedObject(String name,String[] imageFrameURL,Double xPosition,Double yPosition,Boolean isInteractable,Boolean isCollidable){
@@ -20,11 +25,29 @@ public class AnimatedObject {
 		setyPosition(yPosition);
 		setInteractable(isInteractable());
 		setIsCollidable(isCollidable);
+		preloadFrames();
 	}
 	void render(GraphicsContext gc) {
-		//do later this will do about updating animation
-	}
+		if (frames != null && frames.length > 0) {
+	        gc.drawImage(frames[currentFrameIndex], xPosition, yPosition);
+	    }	
+		}
 	
+	public void preloadFrames() {
+	    frames = new Image[imageURL.length];
+	    for (int i = 0; i < imageURL.length; i++) {
+	        frames[i] = SceneManager.imageLoader(imageURL[i]);
+	    }
+	}
+	public void updateFrame() {
+	    long now = System.nanoTime();
+	    if (now - lastFrameTime >= frameInterval) {
+	        currentFrameIndex = (currentFrameIndex + 1) % frames.length;
+	        lastFrameTime = now;
+	    }
+	}
+
+
 	//Getter and Setter 
 
 	public String getName() {
@@ -42,9 +65,6 @@ public class AnimatedObject {
 	public String getStaticImageURL() {
 		return staticImageURL;
 	}
-	private void setStaticImageURL(String staticImageURL) {
-		this.staticImageURL = staticImageURL;
-	}
 	public double getxPosition() {
 		return xPosition;
 	}
@@ -61,14 +81,8 @@ public class AnimatedObject {
 	public long getFrameInterval() {
 		return frameInterval;
 	}
-	private void setFrameInterval(long frameInterval) {
-		this.frameInterval = frameInterval;
-	}
 	public long getLastFrameTime() {
 		return lastFrameTime;
-	}
-	private void setLastFrameTime(long lastFrameTime) {
-		this.lastFrameTime = lastFrameTime;
 	}
 	public boolean isInteractable() {
 		return isInteractable;
@@ -82,7 +96,10 @@ public class AnimatedObject {
 	public void setIsCollidable(Boolean isCollidable) {
 		this.isCollidable = isCollidable;
 	}
-	
+	public Image getCurrentFrame() {
+	    return frames[currentFrameIndex];
+	}
+
 	
 	
 }

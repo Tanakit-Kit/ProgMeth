@@ -1,6 +1,5 @@
 package gui;
 
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -12,6 +11,7 @@ import com.google.gson.Gson;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import logic.AnimatedObject;
+import logic.DynamicObjectDetail;
 import logic.GameManager;
 import logic.MapData;
 import logic.StaticObjectDetail;
@@ -23,8 +23,12 @@ public class GameScreen extends BaseSceneScreen{
 	private ArrayList<ArrayList<String>> tiles ;
 	private ArrayList<ArrayList<String>> objects ;
 	private HashMap<String,StaticObjectDetail> staticObjectsDetail ; 
-	private HashMap<String,AnimatedObject> dynamicObjectsDetail ; 
-	private HashMap<String, Image> imageCache = new HashMap<>();
+	private HashMap<String, DynamicObjectDetail> dynamicObjectsDetail ; 
+	private HashMap<String, Image> staticImageCache = new HashMap<>();
+	private HashMap<String, AnimatedObject> dynamicObjectCache = new HashMap<>();
+	private MapData mapData;  
+
+
 
 
 	Gson gson = new Gson(); // GSON object it will read json data and that data will store in ArrayList
@@ -41,11 +45,12 @@ public class GameScreen extends BaseSceneScreen{
 		        return;
 		    }
 		    InputStreamReader reader = new InputStreamReader(is);
-		    MapData mapData = gson.fromJson(reader, MapData.class);
+		    mapData = gson.fromJson(reader, MapData.class);
 		    this.tiles = mapData.getTiles();
 		    this.objects = mapData.getObjects();
 		    this.staticObjectsDetail = mapData.getStaticObjectsDetail();
-		    
+		    this.dynamicObjectsDetail = mapData.getDynamicObjectsDetail();
+
 		    System.out.println("Tiles loaded? " + (tiles != null));
 		    System.out.println("Objects loaded? " + (objects != null));
 		    System.out.println("StaticObjectDetail loaded? " + (staticObjectsDetail != null));
@@ -55,15 +60,38 @@ public class GameScreen extends BaseSceneScreen{
 		}
 		
 	}
-	public void preloadImages() {
+	public void preloadStaticImages() {
 	    for (String tileName : staticObjectsDetail.keySet()) {
 	        StaticObjectDetail detail = staticObjectsDetail.get(tileName);
 	        if (detail != null) {
 	            String url = detail.getStaticImageURL();
 	            Image img = SceneManager.imageLoader(url);
-	            imageCache.put(tileName, img);
+	            staticImageCache.put(tileName, img);
 	        }
 	    }
+	}
+	
+	public void preloadDynamicObjects() {
+	    // สมมติ dynamicObjectsDetail ถูกโหลดแล้ว
+		for (String objectName : dynamicObjectsDetail.keySet()) {
+		    System.out.println("Loading dynamic object: " + objectName);
+		    DynamicObjectDetail detail = dynamicObjectsDetail.get(objectName);
+		    System.out.println("Frames for " + objectName + ": " + detail.getFrames());
+		    if (detail.getFrames() == null) {
+		        System.out.println("[ERROR] Frames is null for object: " + objectName);
+		    }
+		    AnimatedObject obj = new AnimatedObject(
+		        objectName,
+		        detail.getImageFrameURL(),  // array frame
+		        detail.getX(),
+		        detail.getY(),
+		        detail.isInteractable(),
+		        detail.isCollidable()
+		    );
+		    
+		    dynamicObjectCache.put(objectName, obj);
+		}
+
 	}
 	
 	public void drawTiles(GraphicsContext gc) {
@@ -75,9 +103,9 @@ public class GameScreen extends BaseSceneScreen{
 	        for (int col = 0; col < tiles.get(row).size(); col++) {
 	            String tileName = tiles.get(row).get(col);
 	            if (tileName != null && !tileName.isEmpty()) {
-	                Image image = imageCache.get(tileName);
+	                Image image = staticImageCache.get(tileName);
 	                if (image != null) {
-	                	gc.drawImage(imageCache.get(tileName),GameManager.positionX(col), GameManager.positionY(row));
+	                	gc.drawImage(staticImageCache.get(tileName),GameManager.positionX(col), GameManager.positionY(row));
 	                }
 	                else {
 	                    System.out.println("[WARN] Image not found in cache for tile: " + tileName);
@@ -93,9 +121,12 @@ public class GameScreen extends BaseSceneScreen{
 	        for (int col = 0; col < objects.get(row).size(); col++) {
 	            String objectName = objects.get(row).get(col);
 	            if (objectName != null && !objectName.isEmpty()) {
-	            	Image image = imageCache.get(objectName);
+	            	if (objectName.equals("stove") || objectName.equals("sink") || objectName.equals("chiller")) {
+	            	    continue; // dynamic object → skip จาก drawObjects
+	            	}
+	            	Image image = staticImageCache.get(objectName);
 	                if (image != null) {
-	                	gc.drawImage(imageCache.get(objectName),GameManager.positionX(col), GameManager.positionY(row));
+	                	gc.drawImage(staticImageCache.get(objectName),GameManager.positionX(col), GameManager.positionY(row));
 	                }
 	                else {
 	                    System.out.println("[WARN] Image not found in cache for tile: " + objectName);
@@ -105,22 +136,47 @@ public class GameScreen extends BaseSceneScreen{
 	    }
 	}
 	public void drawDynamicObjects(GraphicsContext gc) {
-	   
+		for (AnimatedObject obj :  dynamicObjectCache.values()) {
+		    System.out.println("Drawing dynamic object: " + obj.getName() + " at (" + obj.getxPosition() + ", " + obj.getyPosition() + ")");
+	        Image frame = obj.getCurrentFrame(); // assume function
+	        gc.drawImage(frame,GameManager.positionX(obj.getxPosition()),GameManager.positionY(obj.getyPosition()));
+	    }
 	}
 	public void addDynamicObject() {
-		
+	    for (String name : mapData.getDynamicObjectsDetail().keySet()) {
+	        DynamicObjectDetail detail = mapData.getDynamicObjectsDetail().get(name);
+	        System.out.println("Loading dynamic object: " + name);
+	        System.out.println("Frames: " + detail.getFrames());
+	        System.out.println("X: " + detail.getX());
+	        System.out.println("Y: " + detail.getY());
+	        AnimatedObject obj = new AnimatedObject(
+	            name,
+	            detail.getFrames(),
+	            detail.getX(),
+	            detail.getY(),
+	            detail.isInteractable(),
+	            detail.isCollidable()
+	        );
+	        
+	        dynamicObject.add(obj);
+	    }
 	}
+
 	
 	@Override
 	public void update(GraphicsContext gc) {
 		// TODO Auto-generated method stub
-		
+		 for (AnimatedObject obj : dynamicObject) {
+		        obj.updateFrame();  //update เพื่อเลื่อน frame animation ไปเรื่อยๆ
+		    }
 	}
 
 	@Override
 	public void render(GraphicsContext gc) {
 		drawTiles(gc);
 	    drawObjects(gc);
+	    drawDynamicObjects(gc);
+
 	}
 
 	@Override
