@@ -214,7 +214,9 @@ public class SceneManager extends Canvas{
     	            Player.getInstance().updateAnimation(Direction.LEFT);
     	            System.out.println("Left");
     	            System.out.println(Player.getInstance().getPlayerXPos());
-    	        } 
+    	        } else if (keyboardChecker.isEscPressed()) {
+                    switchToPauseScreen();
+                }
     	        if (GameScreen.getInstance().getHitObject() != null && GameScreen.getInstance().getHitObject() instanceof Interactable && keyboardChecker.isInteraction()) {
     	        	GameScreen.getInstance().getHitObject().interact();
     	        	System.out.println("Class of hitObject: " + GameScreen.getInstance().getHitObject().getClass().getName());
