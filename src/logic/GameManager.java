@@ -1,5 +1,6 @@
 package logic;
 
+import component.Player;
 import gui.GameScreen;
 import gui.SceneManager;
 
@@ -39,7 +40,10 @@ public class GameManager {
 		timeLeft = 300;
 		isGameEnded = false;
 		gameStarted = false;
+		SceneManager.resetGameTimerFlag();
+		Player.getInstance().reset();
 	}
+	
 
 	public static boolean isGameEnded() {
 		return isGameEnded;

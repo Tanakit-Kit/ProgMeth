@@ -73,7 +73,6 @@ public class Counter extends StaticObject implements Interactable{
     	        } else if (to instanceof Pot) {
     	            if(from.getMenu().isUsableAsIngredient()) {
     	            	((Pot) to).addIngredient(MenuFactory.createIngredientFromMenu(from.getMenu()));
-    	            	System.out.println("tung tung tung sahur");
     	            }
     	            merged = true;
     	        } else if (to instanceof Pan) {

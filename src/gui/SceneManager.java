@@ -15,6 +15,7 @@ import javafx.stage.Stage;
 import logic.Direction;
 import logic.GameManager;
 import logic.KeyboardController;
+import logic.SoundManager;
 
 public class SceneManager extends Canvas{
 	//field
@@ -36,9 +37,16 @@ public class SceneManager extends Canvas{
     private static final ContainerSelectScene containerScene = new ContainerSelectScene();
     
     private static AnimationTimer playerMoveTimer;    
-    private static boolean gameTimerStarted = false;
+    
     
     private static final CookingWaitScene cookingWaitScene = new CookingWaitScene();
+    
+    private static final PauseScreen pauseScreen = new PauseScreen();
+    
+    private static final ResultScreen resultScreen = new ResultScreen();
+    
+    private static Thread gameTimerThread = null;
+    private static boolean gameTimerStarted = false;
     
     //Method
     public void initialize(Stage stage) {
@@ -60,11 +68,45 @@ public class SceneManager extends Canvas{
             GameScreen.getInstance().render(GameScreen.getInstance().getGraphicsContext2D());
         });
         getPrimaryStage().show();
-  
+        SoundManager.playMenuBGM();
+       
     	}
     public static void switchToMenuScreen() {
     	//Do later
+    	if (playerMoveTimer != null) {
+            playerMoveTimer.stop(); // Stop game loop if running
+        }
+
+        StackPane root = new StackPane();
+        root.getChildren().add(menuScreen);
+        menuScreen.onEnter(); // Reset or prepare menu visuals
+
+        Scene menuScene = new Scene(root, canvaWidth, canvaHeight);
+        setPresentScene(menuScene);
+        getPrimaryStage().setScene(menuScene);
+        SoundManager.playMenuBGM();
+        SoundManager.stopGameBGM();
+        stopGameTimer();
     }
+    
+    public static void switchToPauseScreen() {
+        if (playerMoveTimer != null) {
+            playerMoveTimer.stop();
+            SoundManager.stopGameBGM();
+        }
+
+        StackPane root = new StackPane();
+        root.getChildren().add(pauseScreen);
+        pauseScreen.onEnter();
+
+        Scene scene = new Scene(root, canvaWidth, canvaHeight);
+        setPresentScene(scene);
+        getPrimaryStage().setScene(scene);
+        SoundManager.stopMenuBGM();
+        stopGameTimer();
+    }
+
+    
     public static void switchToGameScreen() {
         StackPane root = new StackPane();
         root.getChildren().add(GameScreen.getInstance());
@@ -78,11 +120,15 @@ public class SceneManager extends Canvas{
         keyboardChecker = new KeyboardController();
         updatePlayerMove();
         SceneManager.startGameTimer(GameScreen.getInstance().getGraphicsContext2D());
+        SoundManager.stopMenuBGM();
+        SoundManager.playGameBgm();
+        SoundManager.stopCook();
     	}
     
     public static void switchToChillerScene() {
     	if (playerMoveTimer != null) {
     	    playerMoveTimer.stop();
+    	    SoundManager.stopGameBGM();
     	}
         StackPane root = new StackPane();
         chillerScene.onEnter(); // Setup screen visuals and click logic
@@ -90,6 +136,8 @@ public class SceneManager extends Canvas{
         Scene scene = new Scene(root, canvaWidth, canvaHeight);
         setPresentScene(scene);
         getPrimaryStage().setScene(scene);
+        SoundManager.stopGameBGM();
+        stopGameTimer();
     }
     
     public static void switchToCookingWaitScene() {
@@ -99,10 +147,22 @@ public class SceneManager extends Canvas{
         StackPane root = new StackPane();
         root.getChildren().add(cookingWaitScene);
         cookingWaitScene.onEnter();
-
         Scene cookingScene = new Scene(root, canvaWidth, canvaHeight);
         setPresentScene(cookingScene);
         getPrimaryStage().setScene(cookingScene);
+        SoundManager.playCook();
+        SoundManager.stopGameBGM();
+        stopGameTimer();
+    }
+    
+    public static void switchToResultScreen() {
+    	 if (playerMoveTimer != null) {
+    	        playerMoveTimer.stop();
+    	        SoundManager.stopGameBGM();
+    	    }
+    	    resultScreen.onEnter();  // <== This must call the correct logic
+    	    SoundManager.stopGameBGM();
+        
     }
     
     public static Image imageLoader(String url) {
@@ -175,32 +235,42 @@ public class SceneManager extends Canvas{
     	
     }
     public static void startGameTimer(GraphicsContext gc) {
-        if (gameTimerStarted) return; // Already started, skip
+        if (gameTimerStarted && gameTimerThread != null && gameTimerThread.isAlive()) return; // already running
+
         gameTimerStarted = true;
 
-        Thread timerThread = new Thread(() -> {
-            while (GameManager.getTimeLeft() > 0) {
+        gameTimerThread = new Thread(() -> {
+            while (GameManager.getTimeLeft() > 0 && !Thread.currentThread().isInterrupted()) {
                 try {
                     Thread.sleep(1000);
                     GameManager.decrementTime();
                     Platform.runLater(() -> drawOverlay(gc));
                 } catch (InterruptedException e) {
-                    e.printStackTrace();
+                    System.out.println("Timer thread interrupted");
+                    return; // Stop the thread
                 }
             }
 
-            Platform.runLater(() -> {
-                drawOverlay(gc); // final update
-                // Optional: show Game Over
-            });
+            if (!Thread.currentThread().isInterrupted()) {
+                Platform.runLater(() -> {
+                    drawOverlay(gc); // final update
+                    GameManager.setIsGameEnded(true);
+                    SoundManager.stopGameBGM();
+                    SceneManager.switchToResultScreen();
+                });
+            }
         });
 
-        timerThread.setDaemon(true);
-        timerThread.start();
+        gameTimerThread.setDaemon(true);
+        gameTimerThread.start();
     }
     
     //For Text and Score board
     public static void drawOverlay(GraphicsContext gc) {
+    	if (!(getPresentScene().getRoot().getChildrenUnmodifiable().contains(GameScreen.getInstance()))) {
+            return; 
+        }
+
         gc.setFont(javafx.scene.text.Font.font("Arial", 16));
         gc.setFill(javafx.scene.paint.Color.BLACK);
         
@@ -219,6 +289,14 @@ public class SceneManager extends Canvas{
         gc.fillText(scoreText, 10, 40);
         gc.fillText(holdingItem, 10, 60);
     }
+    
+    private static void stopGameTimer() {
+        if (gameTimerThread != null && gameTimerThread.isAlive()) {
+            gameTimerThread.interrupt();
+            gameTimerThread = null;
+            gameTimerStarted = false;
+        }
+    }
 
     
   //Getter and Setter
@@ -235,5 +313,11 @@ public class SceneManager extends Canvas{
 	private static void setPresentScene(Scene presentScene) {
 		SceneManager.presentScene = presentScene;
 	}
+	
+	public static void resetGameTimerFlag() {
+	    gameTimerStarted = false;
+	}
+	
+	
     
 }
