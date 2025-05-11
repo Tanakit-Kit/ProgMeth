@@ -6,8 +6,7 @@ import javafx.application.Platform;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.util.Duration;
-import component.Player;
-import logic.GameManager;
+
 
 public class CookingWaitScene extends BaseSceneScreen {
 
@@ -32,8 +31,6 @@ public class CookingWaitScene extends BaseSceneScreen {
                     progressTimeline.stop();
                     
                     Platform.runLater(() -> {
-                        Player.getInstance().setHeldItem(GameManager.getCookingResult());
-                        GameManager.setCookingResult(null); // Clear for next time
                         SceneManager.switchToGameScreen();  // Go back to game
                     });
                 }

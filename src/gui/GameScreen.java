@@ -8,13 +8,21 @@ import java.util.HashMap;
 
 import com.google.gson.Gson;
 
+import interfaces.Interactable;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.scene.text.Text;
 import logic.AnimatedObject;
 import logic.DynamicObjectDetail;
+import logic.DynamicObjectFactory;
 import logic.GameManager;
 import logic.MapData;
+import logic.StaticObject;
 import logic.StaticObjectDetail;
+import logic.StaticObjectFactory;
 
 
 public class GameScreen extends BaseSceneScreen{
@@ -26,9 +34,13 @@ public class GameScreen extends BaseSceneScreen{
 	private HashMap<String, DynamicObjectDetail> dynamicObjectsDetail ; 
 	private HashMap<String, Image> staticImageCache = new HashMap<>();
 	private HashMap<String, AnimatedObject> dynamicObjectCache = new HashMap<>();
+	private ArrayList<StaticObject> staticObject = new ArrayList<>();
 	private MapData mapData;  
-	private String hitChecker;
-
+	private Interactable hitObject;
+	private String playerFeedbackText = "";
+	private long feedbackTimestamp = 0;
+	private static final long FEEDBACK_DURATION = 2000; // 2 วิ
+	private int offsetWidth = 70;
 
 
 
@@ -71,7 +83,22 @@ public class GameScreen extends BaseSceneScreen{
 	        }
 	    }
 	}
-	
+	public void preloadStaticObjects() {
+		for (int row = 0; row < objects.size(); row++) {
+		    for (int col = 0; col < objects.get(row).size(); col++) {
+		        String objectName = objects.get(row).get(col);
+		        if (objectName != null && !objectName.isEmpty()) {
+		            StaticObjectDetail detail = staticObjectsDetail.get(objectName);
+		            if (dynamicObjectsDetail.containsKey(objectName)) continue;
+		            if (detail != null && detail.isCollidable()) {
+		                StaticObject obj = StaticObjectFactory.createStaticObject(detail.getName(), detail, (double)col, (double)row);
+		                staticObject.add(obj);
+		            } // check if collidable if collidable kept in List (There is no dynamic because we search from setDATA in JSON)
+		        }
+		    }
+		}
+
+	}
 	public void preloadDynamicObjects() {
 	    // สมมติ dynamicObjectsDetail ถูกโหลดแล้ว
 		for (String objectName : dynamicObjectsDetail.keySet()) {
@@ -81,21 +108,7 @@ public class GameScreen extends BaseSceneScreen{
 		    if (detail.getFrames() == null) {
 		        System.out.println("[ERROR] Frames is null for object: " + objectName);
 		    }
-	        /*System.out.println("Frames: " + detail.getFrames());
-	        System.out.println("Gu wang wa tong nee ja mai false na iSus ");
-	        System.out.println("X: " + detail.getX());
-	        System.out.println("Y: " + detail.getY());
-	        System.out.println("isInteractable" + detail.isInteractable());
-	        System.out.println("isCollidable" + detail.isCollidable());*/
-		    AnimatedObject obj = new AnimatedObject(
-		        objectName,
-		        detail.getImageFrameURL(),  // array frame
-		        detail.getX(),
-		        detail.getY(),
-		        detail.isInteractable(),
-		        detail.isCollidable()
-		    );
-		    
+		    AnimatedObject obj = DynamicObjectFactory.createDynamicObject(objectName, detail);
 		    dynamicObjectCache.put(objectName, obj);
 		}
 
@@ -121,61 +134,35 @@ public class GameScreen extends BaseSceneScreen{
 	        }
 	    }
 	}
-
-	
-	public void drawObjects(GraphicsContext gc) {
-	    for (int row = 0; row < objects.size(); row++) {
-	        for (int col = 0; col < objects.get(row).size(); col++) {
-	            String objectName = objects.get(row).get(col);
-	            if (objectName != null && !objectName.isEmpty()) {
-	            	if (dynamicObjectsDetail.containsKey(objectName)) {
-	            	    continue;
-	            	}
-	            	Image image = staticImageCache.get(objectName);
-	                if (image != null) {
-	                	gc.drawImage(staticImageCache.get(objectName),GameManager.positionX(col), GameManager.positionY(row));
-	                }
-	                else {
-	                    System.out.println("[WARN] Image not found in cache for tile: " + objectName);
-	                }
-	            }
+	public void drawStaticObjects(GraphicsContext gc) {
+	    for (StaticObject obj : staticObject) {
+	        Image image = staticImageCache.get(obj.getName());
+	        if (image != null) {
+	            gc.drawImage(image, GameManager.positionX(obj.getX()), GameManager.positionY(obj.getY()));
+	        } else {
+	            System.out.println("[WARN] Image not found in cache for: " + obj.getName());
 	        }
 	    }
 	}
+
 	public void drawDynamicObjects(GraphicsContext gc) {
 		for (AnimatedObject obj :  dynamicObjectCache.values()) {
-		    //System.out.println("Drawing dynamic object: " + obj.getName() + " at (" + obj.getxPosition() + ", " + obj.getyPosition() + ")");
 	        Image frame = obj.getCurrentFrame(); // assume function
 	        gc.drawImage(frame,GameManager.positionX(obj.getxPosition()),GameManager.positionY(obj.getyPosition()));
 	    }
 	}
 	public void addDynamicObject() {
-	    for (String name : mapData.getDynamicObjectsDetail().keySet()) {
-	        DynamicObjectDetail detail = mapData.getDynamicObjectsDetail().get(name);
-	        /*System.out.println("Loading dynamic object: " + name);
-	        System.out.println("Frames: " + detail.getFrames());
-	        System.out.println("I sus why is false kuy i here ");
-	        System.out.println("X: " + detail.getX());
-	        System.out.println("Y: " + detail.getY());
-	        System.out.println("isInteractable" + detail.isInteractable());
-	        System.out.println("isCollidable" + detail.isCollidable());*/
-	        AnimatedObject obj = new AnimatedObject(
-	            name,
-	            detail.getFrames(),
-	            detail.getX(),
-	            detail.getY(),
-	            detail.isInteractable(),
-	            detail.isCollidable()
-	        );
-	        
+	    for (String objectName : mapData.getDynamicObjectsDetail().keySet()) {
+	        DynamicObjectDetail detail = mapData.getDynamicObjectsDetail().get(objectName);
+	        AnimatedObject obj = DynamicObjectFactory.createDynamicObject(objectName, detail);
 	        dynamicObject.add(obj);
 	    }
 	}
 
 	public boolean isCollision(double targetX, double targetY) {
 	    // ขนาดของ player (1 tile)
-	    double playerWidth = 0.9;
-	    double playerHeight = 0.9;
+	    double playerWidth = 0.85;
+	    double playerHeight = 0.85;
 
 	    // hitbox ของ player
 	    double playerLeft = targetX;
@@ -185,61 +172,85 @@ public class GameScreen extends BaseSceneScreen{
 
 	    System.out.println("[DEBUG] Player hitbox: (" + playerLeft + "," + playerTop + ") to (" + playerRight + "," + playerBottom + ")");
 
-	    // 1️⃣ ตรวจ collision กับ STATIC OBJECTS (เช็ค tile ใน map)
-	    int leftTile = (int) Math.floor(playerLeft);
-	    int rightTile = (int) Math.floor(playerRight);
-	    int topTile = (int) Math.floor(playerTop);
-	    int bottomTile = (int) Math.floor(playerBottom);
-	    for (int row = topTile; row <= bottomTile; row++) {
-	        for (int col = leftTile; col <= rightTile; col++) {
-	            if (row < 0 || row >= objects.size() || col < 0 || col >= objects.get(row).size()) {
-	                // ออกนอกขอบ map → ชน
-	                System.out.println("[DEBUG] OUT OF BOUNDS at (" + row + "," + col + ")");
-	                return true;
-	            }
+	 // ✅ 1️⃣ ตรวจ collision กับ STATIC OBJECTS (loop จาก object instance)
+	    for (StaticObject obj : staticObject) {
+	        if (!obj.isCollidable()) continue;
 
-	            String objectName = objects.get(row).get(col);
-	            if (objectName != null && !objectName.isEmpty()) {
-	                StaticObjectDetail detail = staticObjectsDetail.get(objectName);
-	                //System.out.println(objectName);
-	                if (detail != null && detail.isCollidable()) {
-	                    // hitbox ของ tile
-	                    double objLeft = col;
-	                    double objRight = col + 1.0;
-	                    double objTop = row;
-	                    double objBottom = row + 1.0;
+	        double objLeft = obj.getX();
+	        double objRight = objLeft + 1.0;
+	        double objTop = obj.getY();
+	        double objBottom = objTop + 1.0;
 
-	                    if (playerRight > objLeft && playerLeft < objRight &&
-	                        playerBottom > objTop && playerTop < objBottom) {
-	                        System.out.println("[DEBUG] COLLISION STATIC at (" + row + "," + col + "): " + objectName);
-	                        return true;
-	                    }
-	                }
+	        if (playerRight > objLeft && playerLeft < objRight &&
+	            playerBottom > objTop && playerTop < objBottom) {
+	            System.out.println("[DEBUG] COLLISION STATIC: " + obj.getName() + " at (" + objLeft + "," + objTop + ")");
+	            if (obj instanceof Interactable) {
+	                setHitObject((Interactable)obj); // ✅ set เฉพาะ interactable object
 	            }
+	            return true;
 	        }
 	    }
 
-	    // 2️⃣ ตรวจ collision กับ DYNAMIC OBJECTS
+	    // ✅ 2️⃣ ตรวจ collision กับ DYNAMIC OBJECTS
 	    for (AnimatedObject obj : dynamicObject) {
-	    	if (!obj.getIsCollidable()) continue; // ถ้า object นี้ไม่ชนได้ → ข้าม
+	        if (!obj.getIsCollidable()) continue;
 
-	        // hitbox ของ dynamic object
 	        double objLeft = obj.getxPosition();
-	        double objRight = obj.getxPosition() + 1.0;
+	        double objRight = objLeft + 1.0;
 	        double objTop = obj.getyPosition();
-	        double objBottom = obj.getyPosition() + 1.0;
+	        double objBottom = objTop + 1.0;
 
 	        if (playerRight > objLeft && playerLeft < objRight &&
 	            playerBottom > objTop && playerTop < objBottom) {
 	            System.out.println("[DEBUG] COLLISION DYNAMIC: " + obj.getName());
-	            setHitChecker(obj.getName());
-	            System.out.println(getHitChecker());
+	    	    setHitObject(obj);
 	            return true;
 	        }
 	    }
-	    setHitChecker(null);
-	    System.out.println(getHitChecker());
+
+	    setHitObject(null);
 	    return false; // ไม่ชนอะไรเลย
+	}
+	public void setFeedback(String text) {
+	        playerFeedbackText = text;
+	        feedbackTimestamp = System.currentTimeMillis();
+	    }
+	private void drawCenteredLine(GraphicsContext gc, String line, double y, double maxWidth) {
+	    Text textNode = new Text(line);
+	    textNode.setFont(gc.getFont());
+	    double textWidth = textNode.getLayoutBounds().getWidth();
+
+	    double canvasWidth = getWidth(); // หรือ SceneManager.getWidth();
+	    double x = (canvasWidth - textWidth) / 2;
+
+	    gc.fillText(line, x, y);
+	}
+
+	private void drawWrappedText(GraphicsContext gc, String text, double yStart, double maxWidth) {
+	    String[] words = text.split(" ");
+	    StringBuilder line = new StringBuilder();
+	    double lineHeight = 22;
+	    double y = yStart;
+
+	    for (String word : words) {
+	        String testLine = line + (line.length() == 0 ? "" : " ") + word;
+
+	        Text textNode = new Text(testLine);
+	        textNode.setFont(gc.getFont());
+	        double testWidth = textNode.getLayoutBounds().getWidth();
+
+	        if (testWidth > maxWidth && line.length() > 0) {
+	            drawCenteredLine(gc, line.toString(), y, maxWidth);
+	            y += lineHeight;
+	            line = new StringBuilder(word);
+	        } else {
+	            line = new StringBuilder(testLine);
+	        }
+	    }
+
+	    if (line.length() > 0) {
+	        drawCenteredLine(gc, line.toString(), y, maxWidth);
+	    }
 	}
 
 	@Override
@@ -251,15 +262,31 @@ public class GameScreen extends BaseSceneScreen{
 	}
 
 	@Override
-	public void render(GraphicsContext gc) {
-		drawTiles(gc);
-	    drawObjects(gc);
-	    drawDynamicObjects(gc);
+	public void render(GraphicsContext gc) {		
+		 drawTiles(gc);
+		    drawStaticObjects(gc);
+		    drawDynamicObjects(gc);
 
+		    long now = System.currentTimeMillis();
+
+		    if (!playerFeedbackText.isEmpty() && now - feedbackTimestamp <= FEEDBACK_DURATION) {
+		        double alpha = 1.0 - (now - feedbackTimestamp) / (double) FEEDBACK_DURATION;
+		        gc.setGlobalAlpha(alpha);
+		        gc.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+		        gc.setFill(Color.WHITE);
+
+		        // คำนวณขนาดและเริ่มวาด
+		        double maxWidth = 300; // เว้นขอบซ้าย-ขวาอย่างละ 20 px
+		        double startY = 70;
+
+		        drawWrappedText(gc, playerFeedbackText, startY, maxWidth); // yStart = 60, maxWidth = 300
+		        gc.setGlobalAlpha(1.0);
+		    }
 	}
 
 	@Override
 	public void onEnter() {
+	    preloadStaticObjects();
 
 	}
 
@@ -275,12 +302,13 @@ public class GameScreen extends BaseSceneScreen{
 		}
 		return GameScreen.instance;
 	}
-	public String getHitChecker() {
-		return hitChecker;
+	public Interactable getHitObject() {
+		return hitObject;
 	}
-	public void setHitChecker(String hitChecker) {
-		this.hitChecker = hitChecker;
+	public void setHitObject(Interactable hitObject) {
+		this.hitObject = hitObject;
 	}
+	
 	
 	
 }

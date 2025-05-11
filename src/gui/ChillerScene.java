@@ -1,82 +1,100 @@
 package gui;
 
 import component.Player;
+import ingredients.IngredientFactory;
+import interfaces.Heldable;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
+
 
 public class ChillerScene extends BaseSceneScreen {
+	    public ChillerScene() {
+	        // เพิ่ม mouse listener (ถ้าต้องการตรวจคลิก)
+	        this.setOnMouseClicked(this::handleMouseClick);
+	    }
 
-    private final int buttonWidth = 120;
-    private final int buttonHeight = 40;
-    private final int buttonX = 180;
-    private final int noodleY = 60;
-    private final int porkY = 120;
-    private final int soupY = 180;
+	    @Override
+	    public void update(GraphicsContext gc) {
+	        // อาจไม่ต้อง update animation อะไร → ปล่อยว่างหรือ refresh ตรงนี้
+	    }
 
-    @Override
-    public void onEnter() {
-        clear();
-        render(gc);
-        this.setOnMouseClicked(this::handleClick);
-    }
+	    @Override
+	    public void render(GraphicsContext gc) {
+	        clear(); // เคลียร์ canvas ก่อน
+	        gc.drawImage(SceneManager.imageLoader("image/basescene/chiller_inventory2.png"), 0, 0, getWidth(), getHeight()); // วาด background เต็ม canvas
+	    }
 
-    @Override
-    public void update(GraphicsContext gc) {
-        // Not needed for static selection screen
-    }
+	    @Override
+	    public void onEnter() {
+	        render(this.gc);
+	    	System.out.println("Entered ChillerScene");
+	        setActive(true);
+	    }
 
-    @Override
-    public void render(GraphicsContext gc) {
-        gc.setFill(Color.LIGHTBLUE);
-        gc.fillRect(0, 0, getWidth(), getHeight());
+	    @Override
+	    public void reset() {
+	        System.out.println("Reset ChillerScene");
+	        setActive(false);
+	    }
 
-        gc.setFont(new Font("Arial", 18));
-        gc.setFill(Color.DARKBLUE);
-        gc.fillText("Select an Ingredient", 160, 40);
+	    private void handleMouseClick(MouseEvent event) {
+	    	double x = event.getX();
+	        double y = event.getY();
 
-        drawButton(gc, "Noodle", buttonX, noodleY);
-        drawButton(gc, "Pork", buttonX, porkY);
-        drawButton(gc, "Soup", buttonX, soupY);
-    }
+	        String clickedItem = getClickedIngredient(x, y);
+	        if (clickedItem != null) {
+	            System.out.println("You clicked: " + clickedItem);
 
-    private void drawButton(GraphicsContext gc, String label, int x, int y) {
-        gc.setFill(Color.WHITE);
-        gc.fillRoundRect(x, y, buttonWidth, buttonHeight, 10, 10);
-        gc.setStroke(Color.BLACK);
-        gc.strokeRoundRect(x, y, buttonWidth, buttonHeight, 10, 10);
+	            // ลองให้ player รับของ
+	            Heldable item = IngredientFactory.createIngredient(clickedItem) ; // หรือสร้าง object ตามจริง
 
-        gc.setFill(Color.BLACK);
-        gc.setFont(new Font("Arial", 16));
-        gc.fillText(label, x + 30, y + 25);
-    }
+	            Player player = Player.getInstance();
+	            player.setHeldItem(item);
+	            SceneManager.switchToGameScreen();
+	            GameScreen.getInstance().setFeedback("Picked up: " + clickedItem);
+}
+	        }
+	    
 
-    private void handleClick(MouseEvent e) {
-        double mouseX = e.getX();
-        double mouseY = e.getY();
+	    private String getClickedIngredient(double x, double y) {
+	        class Box {
+	            double x, y, width, height;
+	            String name;
+	            Box(double x, double y, double width, double height, String name) {
+	                this.x = x; this.y = y; this.width = width; this.height = height; this.name = name;
+	            }
+	            boolean contains(double px, double py) {
+	                return px >= x && px <= x + width && py >= y && py <= y + height;
+	            }
+	        }
 
-        if (inBounds(mouseX, mouseY, buttonX, noodleY)) {
-            Player.getInstance().setHeldItem("Noodle");
-        } else if (inBounds(mouseX, mouseY, buttonX, porkY)) {
-            Player.getInstance().setHeldItem("Pork");
-        } else if (inBounds(mouseX, mouseY, buttonX, soupY)) {
-            Player.getInstance().setHeldItem("Soup");
-        } else {
-            return;
-        }
+	        Box[] boxes = new Box[] {
+	        	    // แถว 1 (y = 52)
+	        	    new Box(38,  52, 101, 66, "Wagame"),   // ← เปลี่ยนชื่อให้ถูกแล้ว
+	        	    new Box(139, 52, 101, 66, "Miso"),
+	        	    new Box(240, 52, 101, 66, "Seaweed"),
+	        	    new Box(341, 52, 101, 66, "Noodle"),
 
-        System.out.println("Picked item: " + Player.getInstance().getHeldItem());
-        SceneManager.switchToGameScreen(); // Go back to main game
-    }
+	        	    // แถว 2 (y = 118)
+	        	    new Box(38,  118, 101, 66, "Rice"),
+	        	    new Box(139, 118, 101, 66, "Salmon"),
+	        	    new Box(240, 118, 101, 66, "Tuna"),
+	        	    new Box(341, 118, 101, 66, "Egg"),
 
-    private boolean inBounds(double x, double y, int bx, int by) {
-        return x >= bx && x <= bx + buttonWidth && y >= by && y <= by + buttonHeight;
-    }
+	        	    // แถว 3 (y = 184)
+	        	    new Box(38,  184, 101, 66, "Sugar"),
+	        	    new Box(139, 184, 101, 66, "Pork"),
+	        	    new Box(240, 184, 101, 66, "Flour")
+	        	    // ช่องสุดท้ายว่าง (ไม่ต้องใส่ก็ได้)
+	        	};
 
-    @Override
-    public void reset() {
-        Player.getInstance().setHeldItem(null);
-    }
+	        for (Box box : boxes) {
+	            if (box.contains(x, y)) {
+	                return box.name;
+	            }
+	        }
+	        return null;
+	    }
 
 }
+

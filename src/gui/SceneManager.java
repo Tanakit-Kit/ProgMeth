@@ -1,9 +1,9 @@
 package gui;
 
 
-import java.net.URL;
 
 import component.Player;
+import interfaces.Interactable;
 import javafx.animation.AnimationTimer;
 import javafx.application.Platform;
 import javafx.scene.Scene;
@@ -33,6 +33,7 @@ public class SceneManager extends Canvas{
     private static final MainMenuScreen menuScreen = new MainMenuScreen();
     //There are more scene.
     private static final ChillerScene chillerScene = new ChillerScene();
+    private static final ContainerSelectScene containerScene = new ContainerSelectScene();
     
     private static AnimationTimer playerMoveTimer;    
     private static boolean gameTimerStarted = false;
@@ -109,7 +110,17 @@ public class SceneManager extends Canvas{
     	return new Image(ClassLoader.getSystemResource(url).toString());
 	}
 
-    
+    public static void switchToContainerSelectScene() {
+    	if (playerMoveTimer != null) {
+    	    playerMoveTimer.stop();
+    	}
+        StackPane root = new StackPane();
+        containerScene.render(containerScene.gc);
+        root.getChildren().add(containerScene);
+        Scene scene = new Scene(root, canvaWidth, canvaHeight);
+        setPresentScene(scene);
+        getPrimaryStage().setScene(scene);
+    }
     //Listening to keyboard input
     public static void updatePlayerMove(){
        //Keyboard Updater; using for updating position
@@ -143,27 +154,14 @@ public class SceneManager extends Canvas{
     	            Player.getInstance().updateAnimation(Direction.LEFT);
     	            System.out.println("Left");
     	            System.out.println(Player.getInstance().getPlayerXPos());
-    	        } else if (keyboardChecker.isInteraction()) {
-    	        	if(GameScreen.getInstance().getHitChecker() != null) {
-    	        		if(GameScreen.getInstance().getHitChecker().contains("stove")) {
-    	        			if (Player.getInstance().isHolding("Pork")) {
-    	        				GameManager.setCookingResult("Cooked Pork");    
-    	        			    Player.getInstance().setHeldItem(null);         
-    	        			    SceneManager.switchToCookingWaitScene();      
-        	        		}
-    	        		}
-    	        		
-    	        		else if (GameScreen.getInstance().getHitChecker().contains("chiller")) {
-    	        		    System.out.println("Player is Hitting Chiller");
-    	        		    switchToChillerScene();
-    	    
-    	        		}
-    	        	}
-    	        	else {
-    	        		System.out.println("Please interact with something");
-    	        	}
+    	        } 
+    	        if (GameScreen.getInstance().getHitObject() != null && GameScreen.getInstance().getHitObject() instanceof Interactable && keyboardChecker.isInteraction()) {
+    	        	GameScreen.getInstance().getHitObject().interact();
+    	        	System.out.println("Class of hitObject: " + GameScreen.getInstance().getHitObject().getClass().getName());
+    	        } else {
+    	            //System.out.println("ไม่มี object ที่ interact ได้");
     	        }
-    	        
+
 
     	        // clearRect หรือ background draw ควรอยู่ที่นี่ด้วยถ้าใช้
     	        
@@ -214,7 +212,7 @@ public class SceneManager extends Canvas{
         	holdingItem = "Hand: Empty";
         }
         else {
-        	holdingItem = "Hand: " + Player.getInstance().getHeldItem();
+        	holdingItem = "Hand: " + Player.getInstance().getHeldItem().getName();
         }
 
         gc.fillText(timerText, 10, 20);

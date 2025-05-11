@@ -7,6 +7,7 @@ public class DynamicObjectDetail {
     private boolean isInteractable;
     private boolean isCollidable;
     private long frameInterval;
+    private String name;
 
 	public String[] getFrames() {
 		return imageFrameURL;
@@ -47,6 +48,12 @@ public class DynamicObjectDetail {
 	}
 	public String[] getImageFrameURL() {
 		return this.imageFrameURL;
+	}
+	public String getName() {
+		return name;
+	}
+	public void setName(String name) {
+		this.name = name;
 	}
     
     

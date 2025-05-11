@@ -4,10 +4,6 @@ import gui.GameScreen;
 import gui.SceneManager;
 
 public class GameManager {
-	private final static int rightBorder = 13;
-	private final static int leftBorder = 1;
-	private final static int topBorder = 1;
-	private final static int buttomBorder = 6;
 	private static boolean isGameEnded = false;
 	private static boolean gameStarted = false;
 	private static int score = 0;

@@ -4,14 +4,11 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import logic.Direction;
 import logic.GameManager;
-import Station.Bowl;
-import Station.Pot;
-import Station.ServingStation;
-import interfaces.Item;
 
 import java.util.Map;
 
 import gui.SceneManager;
+import interfaces.Heldable;
 
 public class Player {
     //Field
@@ -19,7 +16,7 @@ public class Player {
     private final int WIDTH = 32, HEIGHT = 32 , startXPos =  7, startYPos = 3;
     private double speed = 0.05;
     private Image playerImg;
-    private String heldItem = null;
+    private Heldable heldItem = null;
     //Singleton Object
     private static Player instance;
     // Animation states
@@ -54,11 +51,6 @@ public class Player {
             	newPlayerXPos += speed;
                 break;
         	}
-        	System.out.println(newPlayerXPos);
-        	System.out.println(newPlayerYPos);
-
-        	System.out.println(GameManager.isIllegalMove(newPlayerXPos, newPlayerYPos) );
-
         if (!GameManager.isIllegalMove(newPlayerXPos, newPlayerYPos)) {
             Player.getInstance().setPlayerXPos(newPlayerXPos); 
             Player.getInstance().setPlayerYPos(newPlayerYPos);
@@ -118,22 +110,21 @@ public class Player {
 		this.speed = speed;
 	}
 
-	 public String getHeldItem() {
+	 public Heldable getHeldItem() {
 	        return heldItem;
 	    }
 
-	 public void setHeldItem(String heldItem) {
+	 public void setHeldItem(Heldable heldItem) {
 	        this.heldItem = heldItem;
 	    }
 
-	 public boolean isHolding(String item) {
-	        return heldItem != null && heldItem.equals(item);
+	 public boolean isHolding() {
+	        return heldItem != null ;
+	        
 	    }
-
-	 public boolean isEmptyHanded() {
-	        return heldItem == null;
+	 public boolean isHolding(Class<?> clazz) {
+	        return heldItem != null && clazz.isInstance(heldItem) ; //check class that is required 
 	    }
-	    
 
 	public Image getPlayerImg() {
 		return playerImg;

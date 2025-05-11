@@ -10,7 +10,7 @@ public class KeyboardController {
 	private boolean downPressed = false;
 	private boolean leftPressed = false;
 	private boolean rightPressed = false;
-	private boolean interaction = false;
+	private boolean interactionTriggered = false;
 	//Constructor
 	public KeyboardController() {
 		keyboardChecker();
@@ -25,8 +25,6 @@ public class KeyboardController {
 
                 if (e.getCode() == KeyCode.W) {
                     upPressed = true;
-                    System.out.println("Start");
-
                 }
                 if (e.getCode() == KeyCode.S) {
                     downPressed = true;
@@ -38,8 +36,9 @@ public class KeyboardController {
                     rightPressed = true;
                 }
                 if (e.getCode() == KeyCode.E) {
-                    interaction = true;
+                    interactionTriggered = true;
                 }
+              
               
             }
 
@@ -50,7 +49,6 @@ public class KeyboardController {
 
                 if (e.getCode() == KeyCode.W) {
                     upPressed = false;
-                    System.out.println("Stop");
                 }
                 if (e.getCode() == KeyCode.S) {
                     downPressed = false;
@@ -60,9 +58,6 @@ public class KeyboardController {
                 }
                 if (e.getCode() == KeyCode.D) {
                     rightPressed = false;
-                }
-                if (e.getCode() == KeyCode.E) {
-                    interaction = false;
                 }
                
             }
@@ -85,7 +80,11 @@ public class KeyboardController {
     }
     
 	public boolean isInteraction() {
-		return interaction;
+		 if (interactionTriggered) {
+	            interactionTriggered = false; // reset flag หลัง return
+	            return true;
+	        }
+	        return false;
 	}
 	
 }

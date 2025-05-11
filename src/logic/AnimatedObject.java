@@ -1,9 +1,10 @@
 package logic;
 import gui.SceneManager;
+import interfaces.Interactable;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 
-public class AnimatedObject {
+public class AnimatedObject implements Interactable{
 	private String name;
 	private String[] imageURL;
 	private String staticImageURL;
@@ -98,6 +99,11 @@ public class AnimatedObject {
 	}
 	public Image getCurrentFrame() {
 	    return frames[currentFrameIndex];
+	}
+	@Override
+	public void interact() {
+		 System.out.println("Interacted with AnimatedObject: " + getName());
+    		
 	}
 
 	
