@@ -20,7 +20,7 @@ public class FriedPork extends Menu implements Cookable{
 	        	GameScreen.getInstance().setFeedback(getName() + " can only be cooked by FRY.");
 	            return;
 	        }
-	        if (!isCooked(method)) {
+	        if (!isCooked()) {
 	            setCooked(true);
 	            setName(NAME_COOKED);
 	            GameScreen.getInstance().setFeedback(getName() + " has been fried!");
@@ -30,8 +30,8 @@ public class FriedPork extends Menu implements Cookable{
 	    }
 
 	    @Override
-	    public boolean isCooked(CookMethod method) {
-	        return method == CookMethod.FRY && cooked;
+	    public boolean isCooked() {
+	        return cooked;
 	    }
 
 	    @Override
@@ -43,5 +43,11 @@ public class FriedPork extends Menu implements Cookable{
 	        this.cooked = cooked;
 	    }
 
-	    
+		@Override
+		public void forceCook() {
+			setCooked(true);
+            setName(NAME_COOKED);
+
+		}
+		
 }

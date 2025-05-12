@@ -2,19 +2,29 @@ package gui;
 
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import logic.SoundManager;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
 import javafx.scene.control.ComboBox;
 
 public class OptionMenuScreen extends BaseSceneScreen {
-
+	private Image backgroundImage;
     private Scene optionScene;
-
+    
     public OptionMenuScreen() {
+        backgroundImage = SceneManager.imageLoader("image/basescene/pixel_art_kitchen_480x270.png"); 
+        StackPane root = new StackPane();
+
+        Canvas canvas = new Canvas(SceneManager.canvaWidth, SceneManager.canvaHeight);
+        GraphicsContext gc = canvas.getGraphicsContext2D();
+        gc.drawImage(backgroundImage, 0, 0, SceneManager.canvaWidth, SceneManager.canvaHeight);
+
         VBox layout = new VBox(20);
         layout.setAlignment(Pos.CENTER);
         layout.setPrefSize(SceneManager.canvaWidth, SceneManager.canvaHeight);
@@ -57,8 +67,9 @@ public class OptionMenuScreen extends BaseSceneScreen {
             resolutionLabel, resolutionCombo, applyButton,
             recipeButton, backButton
         );
+        root.getChildren().addAll(canvas, layout);
 
-        optionScene = new Scene(layout);
+        optionScene = new Scene(root);
     }
 
     @Override
@@ -67,7 +78,8 @@ public class OptionMenuScreen extends BaseSceneScreen {
     }
 
     @Override
-    public void render(GraphicsContext gc) {}
+    public void render(GraphicsContext gc) {
+    }
 
     @Override
     public void update(GraphicsContext gc) {}

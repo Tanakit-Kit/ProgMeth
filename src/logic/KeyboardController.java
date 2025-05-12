@@ -63,6 +63,8 @@ public class KeyboardController {
                 if (e.getCode() == KeyCode.D) {
                     rightPressed = false;
                 }
+                if (e.getCode() == KeyCode.E) {
+                    interactionTriggered = false;}
                 if(e.getCode() == KeyCode.ESCAPE) {
                 	escPressed = false;
                 }

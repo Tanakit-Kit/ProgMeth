@@ -8,7 +8,7 @@ import menu.MenuFactory;
 import menu.MergeMenu;
 
 public class Pan extends Container {
-    @Override
+	@Override
     public boolean canProcess() {
         return MergeMenu.findMatchingMenu(ingredients,Pan.class) != null;
     }
@@ -76,5 +76,6 @@ public class Pan extends Container {
         } else {
             return "Pan (empty)";
         }}
+	
 }
 

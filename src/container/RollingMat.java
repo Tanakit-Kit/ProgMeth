@@ -32,7 +32,25 @@ public class RollingMat extends StaticObject implements Interactable{
 	        // วางจาน
 	        dishOnMat = (Dish) held;
 	        player.setHeldItem(null);
-	        GameScreen.getInstance().setFeedback("วางจานบน RollingMat แล้ว!");
+	        // ✅ ดึง ingredients จากจานมาด้วย
+	        ArrayList<Ingredient> ingredientsFromDish = dishOnMat.getIngredients(); // ตรวจสอบว่า getIngredients() มีใน Dish แล้ว
+	        if (ingredientsFromDish != null && !ingredientsFromDish.isEmpty()) {
+	            placedIngredients.addAll(ingredientsFromDish);
+	            // 📝 รวมชื่อวัตถุดิบเป็นข้อความ
+	            StringBuilder ingredientNames = new StringBuilder();
+	            for (Ingredient ing : ingredientsFromDish) {
+	                ingredientNames.append(ing.getName()).append(", ");
+	            }
+
+	            // 🔚 ตัด comma ท้ายสุดออก
+	            if (ingredientNames.length() >= 2) {
+	                ingredientNames.setLength(ingredientNames.length() - 2);
+	            }
+
+	            GameScreen.getInstance().setFeedback("วางจานบน RollingMat แล้ว พร้อมวัตถุดิบ: " + ingredientNames);
+	        } else {
+	            GameScreen.getInstance().setFeedback("วางจานบน RollingMat แล้ว!");
+	        }
 	    }
 
 	    else if (held instanceof Ingredient && dishOnMat != null) {
@@ -53,7 +71,8 @@ public class RollingMat extends StaticObject implements Interactable{
 	                confirmMerging = true;
 	                GameScreen.getInstance().setFeedback("สามารถรวมเมนูได้! กดอีกครั้งเพื่อยืนยัน");
 	            } else {
-	                GameScreen.getInstance().setFeedback("วัตถุดิบนี้รวมกันไม่ได้");
+	            	GameScreen.getInstance().setFeedback("❌ วัตถุดิบนี้รวมกันไม่ได้ทำการล้างวัตถุดิบ");
+	                this.clearIngredients();
 	            }
 	        }
 	        else {
@@ -102,5 +121,13 @@ public class RollingMat extends StaticObject implements Interactable{
 	        GameScreen.getInstance().setFeedback("ไม่สามารถทำรายการนี้ได้");
 	    }
 	}
+	public Dish getDishOnMat() {
+        return  dishOnMat;
+    }
+	public void clearIngredients() {
+	    placedIngredients.clear();
+	    GameScreen.getInstance().setFeedback("🧹 ล้างวัตถุดิบออกจาก RollingMat แล้ว");
+	}
+
 
 }

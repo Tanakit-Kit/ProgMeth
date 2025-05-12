@@ -4,6 +4,7 @@ import component.Player;
 import javafx.geometry.Pos;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
+import javafx.scene.image.Image;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -11,11 +12,12 @@ import javafx.scene.text.Font;
 import logic.GameManager;
 
 public class PauseScreen extends BaseSceneScreen {
-
+    private Image backgroundImage;
     private VBox buttonBox;
 
     public PauseScreen() {
         super();
+        backgroundImage = SceneManager.imageLoader("image/basescene/pixel_art_kitchen_480x270.png");
 
         // Create VBox with buttons
         buttonBox = new VBox(15);
@@ -55,6 +57,7 @@ public class PauseScreen extends BaseSceneScreen {
     @Override
     public void render(GraphicsContext gc) {
         clear();
+        gc.drawImage(backgroundImage, 0, 0, SceneManager.canvaWidth, SceneManager.canvaHeight);
 
         gc.setFill(Color.rgb(0, 0, 0, 0.7));
         gc.fillRect(0, 0, SceneManager.canvaWidth, SceneManager.canvaHeight);

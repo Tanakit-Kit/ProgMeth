@@ -6,6 +6,7 @@ import container.Dish;
 import container.Pan;
 import container.Pot;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
 import javafx.scene.input.MouseEvent;
 import logic.SoundManager;
 
@@ -61,7 +62,8 @@ public class ContainerSelectScene extends BaseSceneScreen{
 	@Override
 	public void render(GraphicsContext gc) {
 		// TODO Auto-generated method stub
-		 gc.drawImage(SceneManager.imageLoader("image/basescene/table_ui_resized_preserved_480x270.png"), 0, 0, getWidth(), getHeight());
+
+		 gc.drawImage(SceneManager.imageLoader("image/basescene/ContainerBackground1.png"), 0, 0, getWidth(), getHeight());
 	}
 	
 	@Override

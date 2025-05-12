@@ -7,8 +7,8 @@ import logic.AnimatedObject;
 
 public class Chiller extends AnimatedObject {
 
-	    public Chiller(String name, String[] imageFrameURL, double x, double y, boolean isInteractable, boolean isCollidable) {
-	        super(name, imageFrameURL, x, y, isInteractable, isCollidable);
+	    public Chiller(String name, String[] imageFrameURL, double x, double y, boolean isCollidable, boolean isInteractable) {
+	        super(name, imageFrameURL, x, y,isCollidable,isInteractable);
 	    }
 
 	    @Override

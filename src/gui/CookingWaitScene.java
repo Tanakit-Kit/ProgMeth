@@ -4,6 +4,7 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 import javafx.util.Duration;
 
@@ -13,9 +14,11 @@ public class CookingWaitScene extends BaseSceneScreen {
     private double progress = 0.0;
     private Timeline progressTimeline;
     private static String cookingResult = null;
+    private Image backgroundImage;
 
     public CookingWaitScene() {
         super();
+        backgroundImage = SceneManager.imageLoader("image/basescene/pixel_art_kitchen_480x270.png");
     }
 
     @Override
@@ -43,6 +46,10 @@ public class CookingWaitScene extends BaseSceneScreen {
     @Override
     public void render(GraphicsContext gc) {
         clear();
+        
+        // วาดพื้นหลัง
+        gc.drawImage(backgroundImage, 0, 0, SceneManager.canvaWidth, SceneManager.canvaHeight);
+
         gc.setFill(Color.BLACK);
         gc.fillText("Cooking...", 200, 100);
 

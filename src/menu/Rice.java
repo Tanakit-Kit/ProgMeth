@@ -22,7 +22,7 @@ public class Rice extends Menu implements Cookable{
         	 GameScreen.getInstance().setFeedback(getName() + " can only be cooked by BOIL.");
             return;
         }
-        if (!isCooked(method)) {
+        if (!isCooked()) {
             setCooked(true);
             setName(NAME_COOKED);
             GameScreen.getInstance().setFeedback(getName() + " has been boiled!");
@@ -32,8 +32,8 @@ public class Rice extends Menu implements Cookable{
     }
 
     @Override
-    public boolean isCooked(CookMethod method) {
-        return method == CookMethod.BOIL && cooked;
+    public boolean isCooked() {
+        return cooked;
     }
 
     @Override
@@ -44,4 +44,11 @@ public class Rice extends Menu implements Cookable{
     public void setCooked(boolean cooked) {
         this.cooked = cooked;
     }
+
+	@Override
+	public void forceCook() {
+		setCooked(true);		
+        setName(NAME_COOKED);
+	}
+	
 }

@@ -24,7 +24,7 @@ public class Pancake extends Menu implements Cookable{
             return;
         }
 
-        if (!isCooked(method)) {
+        if (!isCooked()) {
             cooked = true;
             setName(NAME_COOKED);
             GameScreen.getInstance().setFeedback(getName() + " has been fried!");
@@ -34,12 +34,24 @@ public class Pancake extends Menu implements Cookable{
     }
 
     @Override
-    public boolean isCooked(CookMethod method) {
-        return method == CookMethod.FRY && cooked;
+    public boolean isCooked() {
+        return cooked;
     }
-
+    
+    public void setCooked(boolean cooked) {
+        this.cooked = cooked;
+    }
+    
     @Override
     public boolean isUsableAsIngredient() {
         return false;
     }
+
+	@Override
+	public void forceCook() {
+		setCooked(true);
+        setName(NAME_COOKED);
+
+	}
+	
 }

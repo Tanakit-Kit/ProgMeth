@@ -27,4 +27,6 @@ public abstract class Menu implements Heldable{
 
 	public abstract boolean isUsableAsIngredient();
 	
+	
+
 }

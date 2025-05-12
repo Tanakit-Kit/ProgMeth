@@ -10,8 +10,8 @@ import logic.AnimatedObject;
 import menu.Menu;
 
 public class Stove extends AnimatedObject {
-    public Stove(String name, String[] imageFrameURL, Double xPosition, Double yPosition, Boolean isInteractable, Boolean isCollidable) {
-        super(name, imageFrameURL, xPosition, yPosition, isInteractable, isCollidable);
+    public Stove(String name, String[] imageFrameURL, Double xPosition, Double yPosition, boolean isCollidable, boolean isInteractable) {
+        super(name, imageFrameURL, xPosition, yPosition,isCollidable,isInteractable);
     }
 
     @Override
@@ -43,7 +43,7 @@ public class Stove extends AnimatedObject {
     	}
 
     	if (cookable != null && method != null) {
-    	    if (!cookable.isCooked(method)) {
+    	    if (!cookable.isCooked()) {
     	        cookable.cook(method);
     	        SceneManager.switchToCookingWaitScene();
     	        GameScreen.getInstance().setFeedback(held.getName() + " ถูกปรุงด้วยวิธี " + method + " แล้ว!");

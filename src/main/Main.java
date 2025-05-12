@@ -16,7 +16,7 @@ public class Main extends Application{
     public void start(Stage primaryStage){
     	SceneManager scene = new SceneManager();
     	scene.initialize(primaryStage);
-    	GameManager.setIsGameEnded(false);
+    	GameManager.setIsGameEnded(false);    	
     }
 
 }

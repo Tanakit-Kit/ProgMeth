@@ -11,8 +11,8 @@ import menu.MenuFactory;
 public class Counter extends StaticObject implements Interactable{
     private Container containerOnCounter = null;  // container ที่วางอยู่บน counter
 
-    public Counter(String name, String staticImageURL, Double xPosition, Double yPosition, Boolean isInteractable, Boolean isCollidable) {
-        super(name,staticImageURL, xPosition, yPosition, isInteractable, isCollidable);
+    public Counter(String name, String staticImageURL, Double xPosition, Double yPosition, boolean isCollidable, boolean isInteractable) {
+        super(name,staticImageURL, xPosition, yPosition,isCollidable,isInteractable);
     }
 
     @Override
@@ -47,6 +47,8 @@ public class Counter extends StaticObject implements Interactable{
     	        // ถือ container
     	        if (containerOnCounter == null) {
     	            containerOnCounter = (Container) held;
+    	            // ✅ เซ็ตตำแหน่ง container ให้อยู่บน counter นี้
+    	            containerOnCounter.setPosition(this.getX(), this.getY());
     	            player.setHeldItem(null);
     	            GameScreen.getInstance().setFeedback("คุณวาง " + containerOnCounter.getName() + " ลงบนเคาน์เตอร์");
     	        } else {

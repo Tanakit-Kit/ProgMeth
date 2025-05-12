@@ -16,7 +16,8 @@ import logic.Direction;
 import logic.GameManager;
 import logic.KeyboardController;
 import logic.SoundManager;
-import menu.Menu;
+import logic.Task;
+import logic.TaskManager;
 
 public class SceneManager extends Canvas{
 	//field
@@ -74,7 +75,7 @@ public class SceneManager extends Canvas{
         });
         getPrimaryStage().show();
         SoundManager.playMenuBGM();
-        GameManager.generateNewOrder();
+        TaskManager.generateTask(); 
     	}
     public static void switchToMenuScreen() {
     	//Do later
@@ -125,7 +126,7 @@ public class SceneManager extends Canvas{
         StackPane root = new StackPane();
         root.getChildren().add(GameScreen.getInstance());
         GameScreen.getInstance().onEnter();
-        GameManager.generateNewOrder();
+        TaskManager.generateTask(); 
 
         Scene gameScene = new Scene(root, canvaWidth, canvaHeight);
         setPresentScene(gameScene);
@@ -308,18 +309,22 @@ public class SceneManager extends Canvas{
         gc.fillText(scoreText, 10, 40);
         gc.fillText(holdingItem, 10, 60);
         
-        Menu currentMenu = GameManager.getCurrentOrder();
-        if (currentMenu != null) {
-            String menuText = "Order:\n" + currentMenu.getName();
+        Task currentTask = TaskManager.getCurrentTask();
+        if (currentTask != null) {
+            String menuText = "Order:\n" + currentTask.getMenuName(); // ✅ ใช้ชื่อเมนูจาก Task
             String[] lines = menuText.split("\n");
-            double x = canvaWidth - 100; // right side
+
+            double x = SceneManager.canvaWidth - 100;
             double y = 20;
+
             for (String line : lines) {
                 gc.fillText(line, x, y);
                 y += 20;
             }
         }
-    }
+
+        }
+    
     
     private static void stopGameTimer() {
         if (gameTimerThread != null && gameTimerThread.isAlive()) {

@@ -8,9 +8,8 @@ import logic.StaticObject;
 
 public class Table extends StaticObject implements Interactable {
 
-	public Table(String name, String staticImageURL, Double xPosition, Double yPosition, Boolean isInteractable,
-			Boolean isCollidable) {
-		super(name, staticImageURL, xPosition, yPosition, isInteractable, isCollidable);
+	public Table(String name, String staticImageURL, Double xPosition, Double yPosition, boolean isCollidable, boolean isInteractable) {
+		super(name, staticImageURL, xPosition, yPosition,isCollidable,isInteractable);
 	}
 
 	@Override

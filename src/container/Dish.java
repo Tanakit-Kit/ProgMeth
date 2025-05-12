@@ -6,6 +6,7 @@ import ingredients.Ingredient;
 import menu.Menu;
 
 public class Dish extends Container{
+
 	    @Override
 	    public boolean canProcess() { return false; }
 
@@ -38,4 +39,5 @@ public class Dish extends Container{
 		        return "Dish (empty)";
 		    }}
 
+	
 }

@@ -7,7 +7,7 @@ import ingredients.Ingredient;
 import menu.Menu;
 
 public class Bowl extends Container {
-    @Override
+	@Override
     public boolean canProcess() {
         return false; // Bowl ไม่ process
     }
@@ -44,4 +44,6 @@ public class Bowl extends Container {
 	    } else {
 	        return "Bowl (empty)";
 	    }}
+
+
 }

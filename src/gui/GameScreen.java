@@ -8,6 +8,10 @@ import java.util.HashMap;
 
 import com.google.gson.Gson;
 
+import container.Container;
+import container.Counter;
+import container.Dish;
+import container.RollingMat;
 import interfaces.Interactable;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
@@ -40,10 +44,6 @@ public class GameScreen extends BaseSceneScreen{
 	private String playerFeedbackText = "";
 	private long feedbackTimestamp = 0;
 	private static final long FEEDBACK_DURATION = 2000; // 2 วิ
-	private int offsetWidth = 70;
-
-
-
 	Gson gson = new Gson(); // GSON object it will read json data and that data will store in ArrayList
 	
 	
@@ -139,11 +139,25 @@ public class GameScreen extends BaseSceneScreen{
 	        Image image = staticImageCache.get(obj.getName());
 	        if (image != null) {
 	            gc.drawImage(image, GameManager.positionX(obj.getX()), GameManager.positionY(obj.getY()));
+	            // ✅ ถ้า obj เป็น Counter → เช็กมี container ไหม แล้ววาดด้วย
+	            if (obj instanceof Counter counter) {
+	                Container c = counter.getContainerOnCounter();
+	                if (c != null) {
+	                	gc.setStroke(Color.RED);
+	                    gc.strokeRect(GameManager.positionX(c.getX()),GameManager.positionY(c.getY()) , SceneManager.pixelSize, SceneManager.pixelSize); // 
+	                }}
+	            else if(obj instanceof RollingMat rollingMat) {
+	            	Dish c = rollingMat.getDishOnMat();
+	                if (c != null) {
+	                	gc.setStroke(Color.WHITE);
+	                    gc.strokeRect(GameManager.positionX(rollingMat.getX()),GameManager.positionY(rollingMat.getY()) , SceneManager.pixelSize, SceneManager.pixelSize); // 
+	                }}
+	            
 	        } else {
 	            System.out.println("[WARN] Image not found in cache for: " + obj.getName());
-	        }
+	        }}
 	    }
-	}
+	
 
 	public void drawDynamicObjects(GraphicsContext gc) {
 		for (AnimatedObject obj :  dynamicObjectCache.values()) {
@@ -266,7 +280,8 @@ public class GameScreen extends BaseSceneScreen{
 		 drawTiles(gc);
 		    drawStaticObjects(gc);
 		    drawDynamicObjects(gc);
-
+		    gc.setFill(Color.ORANGE);
+	        gc.fillRect(0, 0, 480, 14); //fill rect 
 		    long now = System.currentTimeMillis();
 
 		    if (!playerFeedbackText.isEmpty() && now - feedbackTimestamp <= FEEDBACK_DURATION) {

@@ -10,9 +10,8 @@ import logic.AnimatedObject;
 public class Sink extends AnimatedObject {
 	boolean hasWater = false;
 
-	public Sink(String name, String[] imageFrameURL, Double xPosition, Double yPosition, Boolean isInteractable,
-			Boolean isCollidable) {
-		super(name, imageFrameURL, xPosition, yPosition, isInteractable, isCollidable);
+	public Sink(String name, String[] imageFrameURL, Double xPosition, Double yPosition, boolean isCollidable, boolean isInteractable) {
+		super(name, imageFrameURL, xPosition, yPosition,isCollidable,isInteractable);
 	}
 
 	@Override
