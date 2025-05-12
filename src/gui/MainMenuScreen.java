@@ -23,6 +23,10 @@ public class MainMenuScreen extends BaseSceneScreen{
                  logic.GameManager.startGame();
                  
              } 
+             else if (mouseX >= 170 && mouseX <= 310 && mouseY >= 133 && mouseY <= 153) {
+                 System.out.println("Options button clicked!");
+                 SceneManager.switchToOptionMenuScreen();  // <-- YOU NEED THIS METHOD
+             } 
              else if (mouseX >= 170 && mouseX <= 170 + 140 &&  mouseY >= 180 && mouseY <= 180 + 20) {
             	 System.out.println("Exit button clicked!");
             	 SceneManager.getPrimaryStage().close();
@@ -37,19 +41,12 @@ public class MainMenuScreen extends BaseSceneScreen{
     	        double mouseX = e.getX();
     	        double mouseY = e.getY();
 
-    	        // Check if the mouse is within the bounds of the start button
-    	        if (mouseX >= startX && mouseX <= startX + startWidth &&
-    	            mouseY >= startY && mouseY <= startY + startHeight) {
-    	            // Change cursor to hand when hovering over the button
-    	            this.setCursor(javafx.scene.Cursor.HAND); // Change cursor to hand
-    	        } 
-    	        else if(mouseX >= 170 && mouseX <= 170 + 140 &&  mouseY >= 180 && mouseY <= 180 + 20) {
-    	        	this.setCursor(javafx.scene.Cursor.HAND);
-    	        }
-    	        else 
-    	        {
-    	            // Reset cursor to default when mouse is not over the button
-    	            this.setCursor(javafx.scene.Cursor.DEFAULT); // Reset to default cursor
+    	        if ((mouseX >= startX && mouseX <= startX + startWidth && mouseY >= startY && mouseY <= startY + startHeight) ||
+    	            (mouseX >= 170 && mouseX <= 310 && mouseY >= 133 && mouseY <= 153) ||
+    	            (mouseX >= 170 && mouseX <= 310 && mouseY >= 180 && mouseY <= 200)) {
+    	            this.setCursor(javafx.scene.Cursor.HAND);
+    	        } else {
+    	            this.setCursor(javafx.scene.Cursor.DEFAULT);
     	        }
     	    });
     }

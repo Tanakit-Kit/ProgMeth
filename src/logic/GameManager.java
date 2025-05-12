@@ -1,8 +1,15 @@
 package logic;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.Random;
+
 import component.Player;
 import gui.GameScreen;
 import gui.SceneManager;
+import interfaces.Cookable;
+import menu.Menu;
+import menu.MenuFactory;
 
 public class GameManager {
 	private static boolean isGameEnded = false;
@@ -11,6 +18,10 @@ public class GameManager {
 	private static int timeLeft = 300;
 	
 	private static String cookingResult = null;
+	
+	private static Menu currentOrder;
+    private static final Random random = new Random();
+    private static boolean orderGenerated = false;
 
 	// === Position Calculators ===
 	public static double positionX(double playerXPos) {
@@ -44,6 +55,30 @@ public class GameManager {
 		Player.getInstance().reset();
 	}
 	
+	public static void generateNewOrder() {
+	    if (!orderGenerated) {
+	        List<String> menuNames = Arrays.asList(
+	            "Soup", "SalmonSushi", "TunaSushi", "Ramen", "Omurice", "Pancake", "Bread", "Rice", "FriedPork"
+	        );
+	        String selected = menuNames.get(new Random().nextInt(menuNames.size()));
+	        currentOrder = MenuFactory.createMenu(selected);
+	        if(currentOrder instanceof Cookable) {
+	        	currentOrder.setName(selected);
+	        }
+	        System.out.println("[ORDER] New menu generated: " + currentOrder.getName());
+	        orderGenerated = true;
+	    }
+	}
+	
+	public static Menu getCurrentOrder() {
+        return currentOrder;
+    }
+
+    // Call this after a dish is served successfully
+	public static void onDishServed() {
+	    orderGenerated = false;
+	    generateNewOrder();
+	}
 
 	public static boolean isGameEnded() {
 		return isGameEnded;

@@ -76,7 +76,7 @@ public class ChillerScene extends BaseSceneScreen {
 	        	    new Box(341, 52, 101, 66, "Noodle"),
 
 	        	    // แถว 2 (y = 118)
-	        	    new Box(38,  118, 101, 66, "Rice"),
+	        	    new Box(38,  118, 101, 66, "RawRice"),
 	        	    new Box(139, 118, 101, 66, "Salmon"),
 	        	    new Box(240, 118, 101, 66, "Tuna"),
 	        	    new Box(341, 118, 101, 66, "Egg"),

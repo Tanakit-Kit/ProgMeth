@@ -16,13 +16,14 @@ import logic.Direction;
 import logic.GameManager;
 import logic.KeyboardController;
 import logic.SoundManager;
+import menu.Menu;
 
 public class SceneManager extends Canvas{
 	//field
     private final static String iconURL = "image/gotcookedicon.png";
     private final static String gameName = "GotCooked!";
-	public final static int canvaWidth = 480 ;
-    public final static int canvaHeight = 270 ;
+	public static int canvaWidth = 480 ;
+    public static int canvaHeight = 270 ;
 	public final static int topPadding = 14 ;
 	public final static int pixelSize = 32 ;
     public final static int totalHorizontalTiles = 15 ;
@@ -48,12 +49,16 @@ public class SceneManager extends Canvas{
     private static Thread gameTimerThread = null;
     private static boolean gameTimerStarted = false;
     
+    private static OptionMenuScreen optionMenuScreen = new OptionMenuScreen();
+    private static RecipeCollectionScreen recipeCollectionScreen = new RecipeCollectionScreen();
+    
+    
+    
     //Method
     public void initialize(Stage stage) {
     	setPrimaryStage(stage);
-    	
     	StackPane root = new StackPane();
-    	root.getChildren().add(menuScreen); // Change to BaseScreen Later    
+    	root.getChildren().add(menuScreen); // Change to BaseScreen Later   
         menuScreen.onEnter();
     	GameScreen.getInstance().addObject(); // Download from Json 
     	GameScreen.getInstance().preloadStaticImages(); // Download to cached prevent lag * *
@@ -69,14 +74,14 @@ public class SceneManager extends Canvas{
         });
         getPrimaryStage().show();
         SoundManager.playMenuBGM();
-       
+        GameManager.generateNewOrder();
     	}
     public static void switchToMenuScreen() {
     	//Do later
     	if (playerMoveTimer != null) {
             playerMoveTimer.stop(); // Stop game loop if running
         }
-
+    	
         StackPane root = new StackPane();
         root.getChildren().add(menuScreen);
         menuScreen.onEnter(); // Reset or prepare menu visuals
@@ -105,12 +110,22 @@ public class SceneManager extends Canvas{
         SoundManager.stopMenuBGM();
         stopGameTimer();
     }
+    
+    public static void switchToOptionMenuScreen() {
+        optionMenuScreen.onEnter();
+    }
+
+    public static void switchToRecipeCollectionScreen() {
+        recipeCollectionScreen.onEnter();
+        SoundManager.stopMenuBGM();
+    }
 
     
     public static void switchToGameScreen() {
         StackPane root = new StackPane();
         root.getChildren().add(GameScreen.getInstance());
         GameScreen.getInstance().onEnter();
+        GameManager.generateNewOrder();
 
         Scene gameScene = new Scene(root, canvaWidth, canvaHeight);
         setPresentScene(gameScene);
@@ -216,10 +231,12 @@ public class SceneManager extends Canvas{
     	            System.out.println(Player.getInstance().getPlayerXPos());
     	        } else if (keyboardChecker.isEscPressed()) {
                     switchToPauseScreen();
+                    SoundManager.playChillerOpen();
                 }
     	        if (GameScreen.getInstance().getHitObject() != null && GameScreen.getInstance().getHitObject() instanceof Interactable && keyboardChecker.isInteraction()) {
     	        	GameScreen.getInstance().getHitObject().interact();
     	        	System.out.println("Class of hitObject: " + GameScreen.getInstance().getHitObject().getClass().getName());
+    	        	SoundManager.playChillerOpen();
     	        } else {
     	            //System.out.println("ไม่มี object ที่ interact ได้");
     	        }
@@ -290,6 +307,18 @@ public class SceneManager extends Canvas{
         gc.fillText(timerText, 10, 20);
         gc.fillText(scoreText, 10, 40);
         gc.fillText(holdingItem, 10, 60);
+        
+        Menu currentMenu = GameManager.getCurrentOrder();
+        if (currentMenu != null) {
+            String menuText = "Order:\n" + currentMenu.getName();
+            String[] lines = menuText.split("\n");
+            double x = canvaWidth - 100; // right side
+            double y = 20;
+            for (String line : lines) {
+                gc.fillText(line, x, y);
+                y += 20;
+            }
+        }
     }
     
     private static void stopGameTimer() {

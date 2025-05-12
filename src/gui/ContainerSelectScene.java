@@ -7,6 +7,7 @@ import container.Pan;
 import container.Pot;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.MouseEvent;
+import logic.SoundManager;
 
 public class ContainerSelectScene extends BaseSceneScreen{
 	private static final int ICON_SIZE = 80; // เพิ่มขนาด box
@@ -30,6 +31,7 @@ public class ContainerSelectScene extends BaseSceneScreen{
 	private void handleMouseClick(MouseEvent e) {
         double x = e.getX();
         double y = e.getY();
+        SoundManager.stopGameBGM();
 
         if (isInside(x, y, POT_X, POT_Y, ICON_SIZE, ICON_SIZE)) {
             Player.getInstance().setHeldItem(new Pot());;
