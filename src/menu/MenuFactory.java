@@ -3,7 +3,6 @@ package menu;
 import java.util.HashMap;
 
 import ingredients.Ingredient;
-import ingredients.IngredientFactory;
 
 public class MenuFactory {
 	private static final HashMap<String, Class<? extends Menu>> MENU_MAP = new HashMap<>();

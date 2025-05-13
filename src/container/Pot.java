@@ -3,14 +3,11 @@ package container;
 import java.util.stream.Collectors;
 
 import gui.GameScreen;
-import gui.SceneManager;
 import ingredients.Ingredient;
-import javafx.scene.image.Image;
 import menu.MenuFactory;
 import menu.MergeMenu;
 
 public class Pot extends Container{
-	private Image potImage = SceneManager.imageLoader("image/basescene/cooking_pot_32x32_preserved.png");
 	@Override
     public boolean canProcess() {
         // เช็คว่า ingredients สามารถ merge เป็น menu ได้มั้ย
