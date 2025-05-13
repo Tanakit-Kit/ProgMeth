@@ -66,8 +66,6 @@ public class GameManager {
 	}
 
 	public static void addScore(int value) {
-		System.out.println(">>> GameManager class = " + GameManager.class.getName());
-		System.out.println(">>> GameManager score = " + GameManager.getScore());
 		score += value;
 		SoundManager.playServe();
 	}

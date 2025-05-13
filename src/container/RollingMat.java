@@ -91,11 +91,8 @@ public class RollingMat extends StaticObject implements Interactable{
 
 	    else if (held == null && dishOnMat != null && placedIngredients.isEmpty()) {
 	        // ดึงจานออก (ถ้ายังไม่ได้ใส่อะไร)
-	    	System.out.println("[DEBUG] ก่อนหยิบ dishOnMat: " + dishOnMat);
 	        player.setHeldItem(dishOnMat);
-	        System.out.println("[DEBUG] หลัง setHeldItem: " + player.getHeldItem());
 	        dishOnMat = null;
-	        System.out.println("[DEBUG] dishOnMat ถูกล้างแล้ว");
 	        GameScreen.getInstance().setFeedback("คุณหยิบจานคืนจาก RollingMat");
 	    }
 

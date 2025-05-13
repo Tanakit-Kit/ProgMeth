@@ -16,7 +16,6 @@ public class Sink extends AnimatedObject {
 
 	@Override
 	public void interact() {
-	    System.out.println(">>> Interact() ถูกเรียก <<<");
 
 		if (Player.getInstance().isHolding(Pot.class) ) {
 			 GameScreen.getInstance().setFeedback("Player is holding Pot");

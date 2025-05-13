@@ -22,13 +22,11 @@ public class ChillerScene extends BaseSceneScreen {
 	    @Override
 	    public void onEnter() {
 	        render(this.gc);
-	    	System.out.println("Entered ChillerScene");
 	        setActive(true);
 	    }
 
 	    @Override
 	    public void reset() {
-	        System.out.println("Reset ChillerScene");
 	        setActive(false);
 	    }
 
@@ -38,11 +36,8 @@ public class ChillerScene extends BaseSceneScreen {
 
 	        String clickedItem = getClickedIngredient(x, y);
 	        if (clickedItem != null) {
-	            System.out.println("You clicked: " + clickedItem);
-
 	            // ลองให้ player รับของ
 	            Heldable item = IngredientFactory.createIngredient(clickedItem) ; // หรือสร้าง object ตามจริง
-
 	            Player player = Player.getInstance();
 	            player.setHeldItem(item);
 	            SceneManager.switchToGameScreen();

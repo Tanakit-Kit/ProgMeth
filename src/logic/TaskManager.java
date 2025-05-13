@@ -28,12 +28,7 @@ public class TaskManager {
 
 	        Class<? extends Container> requiredContainer = getRequiredContainerFor(selected);
 	        int score = getScoreForMenu(selected); 
-	        System.out.println("[TASK DEBUG] Creating task: " + selected);
-	        System.out.println("[TASK DEBUG] Score for " + selected + " = " + score);
-
 	        currentTask = new Task(menu, requiredContainer,score);
-
-	        System.out.println("[TASK] New task: " + selected + " in " + requiredContainer.getSimpleName()); // FIX LATER
 	        taskGenerated = true;
 	    }
 

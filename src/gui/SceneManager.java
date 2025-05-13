@@ -181,7 +181,6 @@ public class SceneManager extends Canvas{
     }
     
     public static Image imageLoader(String url) {
-		System.out.println(ClassLoader.getSystemResource(url).toString());
     	return new Image(ClassLoader.getSystemResource(url).toString());
 	}
 
@@ -214,38 +213,26 @@ public class SceneManager extends Canvas{
     	        if (keyboardChecker.isUpPressed()) {
     	            Player.getInstance().move(Direction.UP);
     	            Player.getInstance().updateAnimation(Direction.UP);
-    	            System.out.println("Up");
-    	            System.out.println(Player.getInstance().getPlayerYPos());
     	        } else if (keyboardChecker.isDownPressed()) {
     	            Player.getInstance().move(Direction.DOWN);
     	            Player.getInstance().updateAnimation(Direction.DOWN);
-    	            System.out.println("Down");
-    	            System.out.println(Player.getInstance().getPlayerYPos());
     	        } else if (keyboardChecker.isRightPressed()) {
     	            Player.getInstance().move(Direction.RIGHT);
     	            Player.getInstance().updateAnimation(Direction.RIGHT);
-    	            System.out.println("Right");
-    	            System.out.println(Player.getInstance().getPlayerXPos());
     	        } else if (keyboardChecker.isLeftPressed()) {
     	            Player.getInstance().move(Direction.LEFT);
     	            Player.getInstance().updateAnimation(Direction.LEFT);
-    	            System.out.println("Left");
-    	            System.out.println(Player.getInstance().getPlayerXPos());
     	        } else if (keyboardChecker.isEscPressed()) {
                     switchToPauseScreen();
                     SoundManager.playChillerOpen();
                 }
     	        if (GameScreen.getInstance().getHitObject() != null && GameScreen.getInstance().getHitObject() instanceof Interactable && keyboardChecker.isInteraction()) {
     	        	GameScreen.getInstance().getHitObject().interact();
-    	        	System.out.println("Class of hitObject: " + GameScreen.getInstance().getHitObject().getClass().getName());
     	        	SoundManager.playChillerOpen();
     	        } else {
     	            //System.out.println("ไม่มี object ที่ interact ได้");
     	        }
-
-
     	        // clearRect หรือ background draw ควรอยู่ที่นี่ด้วยถ้าใช้
-    	        
     	        Player.getInstance().render(GameScreen.getInstance().gc);
     	        //Draw Timer and Score board
     	        drawOverlay(GameScreen.getInstance().gc);

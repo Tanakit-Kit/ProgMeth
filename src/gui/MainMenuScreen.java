@@ -19,23 +19,17 @@ public class MainMenuScreen extends BaseSceneScreen{
 
              if (mouseX >= startX && mouseX <= startX + startWidth &&
                  mouseY >= startY && mouseY <= startY + startHeight) {
-                 System.out.println("Start button clicked!");
                  GameScreen.getInstance().reset();
                  logic.GameManager.startGame();
                  
              } 
              else if (mouseX >= 170 && mouseX <= 310 && mouseY >= 133 && mouseY <= 153) {
-                 System.out.println("Options button clicked!");
                  SceneManager.switchToOptionMenuScreen();  // <-- YOU NEED THIS METHOD
              } 
              else if (mouseX >= 170 && mouseX <= 170 + 140 &&  mouseY >= 180 && mouseY <= 180 + 20) {
-            	 System.out.println("Exit button clicked!");
             	 SceneManager.getPrimaryStage().close();
              }
-             else 
-             {
-                 System.out.println("Click outside Start button.");
-             }
+             
          });
     	 
     	 this.setOnMouseMoved(e -> {

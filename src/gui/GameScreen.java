@@ -65,10 +65,6 @@ public class GameScreen extends BaseSceneScreen{
 		    this.staticObjectsDetail = mapData.getStaticObjectsDetail();
 		    this.dynamicObjectsDetail = mapData.getDynamicObjectsDetail();
 
-		    System.out.println("Tiles loaded? " + (tiles != null));
-		    System.out.println("Objects loaded? " + (objects != null));
-		    System.out.println("StaticObjectDetail loaded? " + (staticObjectsDetail != null));
-		    
 		} catch (IOException e) {
 		    e.printStackTrace();
 		}
@@ -103,12 +99,7 @@ public class GameScreen extends BaseSceneScreen{
 	public void preloadDynamicObjects() {
 	    // สมมติ dynamicObjectsDetail ถูกโหลดแล้ว
 		for (String objectName : dynamicObjectsDetail.keySet()) {
-		    System.out.println("Loading dynamic object: " + objectName);
 		    DynamicObjectDetail detail = dynamicObjectsDetail.get(objectName);
-		    System.out.println("Frames for " + objectName + ": " + detail.getFrames());
-		    if (detail.getFrames() == null) {
-		        System.out.println("[ERROR] Frames is null for object: " + objectName);
-		    }
 		    AnimatedObject obj = DynamicObjectFactory.createDynamicObject(objectName, detail);
 		    dynamicObjectCache.put(objectName, obj);
 		}
@@ -117,7 +108,6 @@ public class GameScreen extends BaseSceneScreen{
 	
 	public void drawTiles(GraphicsContext gc) {
 		if (tiles == null) {
-	        System.out.println("[WARN] tiles is null → skipping drawTiles()");
 	        return;
 	    }
 		for (int row = 0; row < tiles.size(); row++) {
@@ -127,9 +117,6 @@ public class GameScreen extends BaseSceneScreen{
 	                Image image = staticImageCache.get(tileName);
 	                if (image != null) {
 	                	gc.drawImage(staticImageCache.get(tileName),GameManager.positionX(col), GameManager.positionY(row));
-	                }
-	                else {
-	                    System.out.println("[WARN] Image not found in cache for tile: " + tileName);
 	                }
 	            }
 	        }
@@ -154,9 +141,8 @@ public class GameScreen extends BaseSceneScreen{
 	                    gc.strokeRect(GameManager.positionX(rollingMat.getX()),GameManager.positionY(rollingMat.getY()) , SceneManager.pixelSize, SceneManager.pixelSize); // 
 	                }}
 	            
-	        } else {
-	            System.out.println("[WARN] Image not found in cache for: " + obj.getName());
-	        }}
+	        } 
+	       }
 	    }
 	
 
@@ -185,8 +171,6 @@ public class GameScreen extends BaseSceneScreen{
 	    double playerTop = targetY;
 	    double playerBottom = targetY + playerHeight;
 
-	    System.out.println("[DEBUG] Player hitbox: (" + playerLeft + "," + playerTop + ") to (" + playerRight + "," + playerBottom + ")");
-
 	 // ✅ 1️⃣ ตรวจ collision กับ STATIC OBJECTS (loop จาก object instance)
 	    for (StaticObject obj : staticObject) {
 	        if (!obj.isCollidable()) continue;
@@ -198,7 +182,6 @@ public class GameScreen extends BaseSceneScreen{
 
 	        if (playerRight > objLeft && playerLeft < objRight &&
 	            playerBottom > objTop && playerTop < objBottom) {
-	            System.out.println("[DEBUG] COLLISION STATIC: " + obj.getName() + " at (" + objLeft + "," + objTop + ")");
 	            if (obj instanceof Interactable) {
 	                setHitObject((Interactable)obj); // ✅ set เฉพาะ interactable object
 	            }
@@ -217,7 +200,6 @@ public class GameScreen extends BaseSceneScreen{
 
 	        if (playerRight > objLeft && playerLeft < objRight &&
 	            playerBottom > objTop && playerTop < objBottom) {
-	            System.out.println("[DEBUG] COLLISION DYNAMIC: " + obj.getName());
 	    	    setHitObject(obj);
 	            return true;
 	        }
