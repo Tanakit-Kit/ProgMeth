@@ -19,10 +19,8 @@ public class ResultScreen extends BaseSceneScreen {
     private VBox layout;
     private Scene resultScene;
     private Label scoreLabel;
-    private Image backgroundImage;
 
     public ResultScreen() {
-        backgroundImage = SceneManager.imageLoader("image/basescene/pixel_art_kitchen_480x270.png"); // ใส่ path ที่ถูกต้อง
 
         layout = new VBox(20);
         layout.setAlignment(Pos.CENTER);
@@ -54,7 +52,7 @@ public class ResultScreen extends BaseSceneScreen {
         // สร้าง Canvas สำหรับวาด background
         Canvas bgCanvas = new Canvas(SceneManager.canvaWidth, SceneManager.canvaHeight);
         GraphicsContext gc = bgCanvas.getGraphicsContext2D();
-        gc.drawImage(backgroundImage, 0, 0, SceneManager.canvaWidth, SceneManager.canvaHeight);
+        gc.drawImage(super.defaultBackgroundImage, 0, 0, SceneManager.canvaWidth, SceneManager.canvaHeight);
 
         root.getChildren().addAll(bgCanvas, layout);
         resultScene = new Scene(root, SceneManager.canvaWidth, SceneManager.canvaHeight);
@@ -70,9 +68,6 @@ public class ResultScreen extends BaseSceneScreen {
     public void render(GraphicsContext gc) {
         // ไม่ต้องใช้ใน UI-based Scene แบบนี้
     }
-
-    @Override
-    public void update(GraphicsContext gc) {}
 
     @Override
     public void reset() {}

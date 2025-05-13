@@ -6,9 +6,7 @@ import container.Dish;
 import container.Pan;
 import container.Pot;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.image.Image;
 import javafx.scene.input.MouseEvent;
-import logic.SoundManager;
 
 public class ContainerSelectScene extends BaseSceneScreen{
 	private static final int ICON_SIZE = 80; // เพิ่มขนาด box
@@ -52,32 +50,20 @@ public class ContainerSelectScene extends BaseSceneScreen{
 
         }
     }
-	@Override
-	public void update(GraphicsContext gc) {
-		// TODO Auto-generated method stub
-		
-	}
 
 	@Override
 	public void render(GraphicsContext gc) {
-		// TODO Auto-generated method stub
-
 		 gc.drawImage(SceneManager.imageLoader("image/basescene/ContainerBackground1.png"), 0, 0, getWidth(), getHeight());
 	}
 	
 	@Override
 	public void onEnter() {
-		// TODO Auto-generated method stub
-        System.out.println("Entered ContainerSelectScene");
-
 	}
 
 	@Override
 	public void reset() {
-		// TODO Auto-generated method stub
-        System.out.println("Reset ContainerSelectScene");
 	}
-	 private boolean isInside(double x, double y, double rectX, double rectY, double width, double height) {
+	private boolean isInside(double x, double y, double rectX, double rectY, double width, double height) {
 	        return x >= rectX && x <= rectX + width && y >= rectY && y <= rectY + height;
 	    }
 	

@@ -1,80 +1,92 @@
 package gui;
 
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.input.ScrollEvent;
+import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.TextAlignment;
 import menu.MenuRecipe;
 import menu.Recipe;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class RecipeCollectionScreen extends BaseSceneScreen {
 
     private Scene recipeScene;
+    private Canvas canvas;
+    private GraphicsContext gc;
+
+    private final double lineHeight = 30;
+    private final double margin = 40;
+
+    private List<String> recipeLines;
+    private double scrollOffsetY = 0;
 
     public RecipeCollectionScreen() {
-        VBox recipeList = new VBox(10);
-        recipeList.setAlignment(Pos.TOP_CENTER);
-        recipeList.setPadding(new Insets(20));
-        
-
+        // ✅ เตรียมข้อความไว้ล่วงหน้า
+        recipeLines = new ArrayList<>();
         for (String menuName : MenuRecipe.ALL_RECIPES.keySet()) {
             Recipe recipe = MenuRecipe.ALL_RECIPES.get(menuName);
-
-            StringBuilder sb = new StringBuilder();
-            sb.append(menuName).append(" → ");
-
-            recipe.getIngredients().forEach((ingredient, amount) -> {
-                sb.append(amount).append("x ").append(ingredient).append(", ");
-            });
-
-            // Remove last comma
-            if (sb.length() > 2) {
-                sb.setLength(sb.length() - 2);
-            }
-
+            StringBuilder sb = new StringBuilder(menuName).append(" → ");
+            recipe.getIngredients().forEach((ingredient, amount) ->
+                    sb.append(amount).append("x ").append(ingredient).append(", ")
+            );
+            if (sb.length() > 2) sb.setLength(sb.length() - 2);
             sb.append(" [").append(recipe.getContainerUsed().getSimpleName()).append("]");
-
-            Label recipeLabel = new Label(sb.toString());
-            recipeList.getChildren().add(recipeLabel);
+            recipeLines.add(sb.toString());
         }
 
+        // ✅ สร้าง Canvas และ Scene
+        canvas = new Canvas(SceneManager.canvaWidth, SceneManager.canvaHeight);
+        gc = canvas.getGraphicsContext2D();
+
+        Pane root = new Pane(canvas);
+        recipeScene = new Scene(root, SceneManager.canvaWidth, SceneManager.canvaHeight);
+
+        // ✅ Scroll ด้วย mouse
+        recipeScene.setOnScroll((ScrollEvent e) -> {
+            scrollOffsetY -= e.getDeltaY();
+            clampScroll();
+            render();
+        });
+
+        render();
+        // ✅ เพิ่มปุ่ม Back
         Button backButton = new Button("Back to Options");
+        backButton.setLayoutX(SceneManager.canvaWidth / 2.0 - 60); // ปรับตำแหน่งให้อยู่กลาง
+        backButton.setLayoutY(SceneManager.canvaHeight - 50);      // อยู่ด้านล่าง
         backButton.setOnAction(e -> SceneManager.switchToOptionMenuScreen());
 
-        VBox fullLayout = new VBox(20);
-        fullLayout.setAlignment(Pos.TOP_CENTER);
-        fullLayout.getChildren().addAll(recipeList, backButton);
+        root.getChildren().add(backButton); // ✅ ใส่เข้า root
+    }
 
-        ScrollPane scrollPane = new ScrollPane(fullLayout);
-        scrollPane.setFitToWidth(true);
-        scrollPane.setPannable(true);
-           
-     // Load background image
-        Image bgImage = new Image(ClassLoader.getSystemResource("image/basescene/pixel_art_kitchen_480x270.png").toString());
-        ImageView bgView = new ImageView(bgImage);
-        bgView.setFitWidth(SceneManager.canvaWidth);
-        bgView.setFitHeight(SceneManager.canvaHeight);
-        bgView.setPreserveRatio(false); // Stretch to fit
+    private void clampScroll() {
+        double maxOffset = Math.max(0, recipeLines.size() * lineHeight + margin * 2 - SceneManager.canvaHeight);
+        scrollOffsetY = Math.max(0, Math.min(scrollOffsetY, maxOffset));
+    }
 
-        // StackPane to overlay scroll content on background
-        StackPane layeredLayout = new StackPane();
-        layeredLayout.getChildren().addAll(bgView, scrollPane);
-        scrollPane.setStyle("-fx-background-color: transparent;");
-        fullLayout.setStyle("-fx-background-color: transparent;");
-        recipeList.setStyle("-fx-background-color: transparent;");
+    private void render() {
+        // ✅ ล้างหน้าจอ
+        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
-        scrollPane.setBackground(null);
-        fullLayout.setBackground(null);
-        recipeList.setBackground(null);
+        // ✅ วาดพื้นหลัง
+        gc.drawImage(super.defaultBackgroundImage, 0, 0, canvas.getWidth(), canvas.getHeight());
 
-        recipeScene = new Scene(layeredLayout, SceneManager.canvaWidth, SceneManager.canvaHeight);
+        // ✅ วาดข้อความสูตรอาหารแบบ scroll เอง
+        gc.setFill(Color.WHITE);
+        gc.setFont(Font.font("Arial", 18));
+        gc.setTextAlign(TextAlignment.CENTER);
+
+        double y = margin - scrollOffsetY;
+        for (String line : recipeLines) {
+            gc.fillText(line, canvas.getWidth() / 2, y);
+            y += lineHeight;
+        }
     }
 
     @Override
@@ -83,11 +95,13 @@ public class RecipeCollectionScreen extends BaseSceneScreen {
     }
 
     @Override
-    public void render(GraphicsContext gc) {}
+    public void render(GraphicsContext gc) {
+        render(); // เรียก render ภายในคลาสเอง
+    }
 
     @Override
-    public void update(GraphicsContext gc) {}
-
-    @Override
-    public void reset() {}
+    public void reset() {
+        scrollOffsetY = 0;
+        render();
+    }
 }

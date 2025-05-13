@@ -7,68 +7,53 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.stage.Stage;
 import logic.SoundManager;
 import javafx.scene.control.Label;
-import javafx.scene.image.Image;
-import javafx.scene.control.ComboBox;
+import javafx.scene.control.Slider;
 
 public class OptionMenuScreen extends BaseSceneScreen {
-	private Image backgroundImage;
     private Scene optionScene;
-    
+
     public OptionMenuScreen() {
-        backgroundImage = SceneManager.imageLoader("image/basescene/pixel_art_kitchen_480x270.png"); 
         StackPane root = new StackPane();
 
         Canvas canvas = new Canvas(SceneManager.canvaWidth, SceneManager.canvaHeight);
         GraphicsContext gc = canvas.getGraphicsContext2D();
-        gc.drawImage(backgroundImage, 0, 0, SceneManager.canvaWidth, SceneManager.canvaHeight);
+        gc.drawImage(super.defaultBackgroundImage, 0, 0, SceneManager.canvaWidth, SceneManager.canvaHeight);
 
         VBox layout = new VBox(20);
         layout.setAlignment(Pos.CENTER);
         layout.setPrefSize(SceneManager.canvaWidth, SceneManager.canvaHeight);
+        double currentVolume = SoundManager.getGlobalVolume();
+        Label volumeLabel = new Label("BGM Volume: " + (int)(currentVolume * 100) + "%");
+        volumeLabel.setStyle("-fx-text-fill: white;");
+        Slider volumeSlider = new Slider(0, 1, currentVolume);
+        volumeSlider.setShowTickLabels(true);
+        volumeSlider.setShowTickMarks(true);
+        volumeSlider.setMajorTickUnit(0.25);
+        volumeSlider.setMinorTickCount(4);
+        volumeSlider.setBlockIncrement(0.1);
+        volumeSlider.setSnapToTicks(true);
 
-        Label resolutionLabel = new Label("Select Resolution:");
-        ComboBox<String> resolutionCombo = new ComboBox<>();
-        resolutionCombo.getItems().addAll(
-            "480 x 270",   // low
-            "960 x 540",   // medium
-            "1280 x 720"   // high
-        );
-        resolutionCombo.setValue("480 x 270"); // Default value
-
-        Button applyButton = new Button("Apply Resolution");
-        applyButton.setOnAction(e -> {
-            String selected = resolutionCombo.getValue();
-            String[] dims = selected.split(" x ");
-            int width = Integer.parseInt(dims[0]);
-            int height = Integer.parseInt(dims[1]);
-            SceneManager.canvaWidth = width;
-            SceneManager.canvaHeight = height;
-
-            Stage stage = SceneManager.getPrimaryStage();
-            stage.setWidth(width);
-            stage.setHeight(height);
-            stage.centerOnScreen();
+        // 🎧 อัปเดตเสียงแบบ real-time
+        volumeSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+            double vol = newVal.doubleValue();
+            SoundManager.setGlobalVolume(vol);
+            volumeLabel.setText("BGM Volume: " + (int)(vol * 100) + "%");
         });
 
         Button recipeButton = new Button("View Recipe Collection");
         recipeButton.setOnAction(e -> SceneManager.switchToRecipeCollectionScreen());
 
         Button backButton = new Button("Back to Main Menu");
-        backButton.setOnAction(e -> {
-        	SceneManager.switchToMenuScreen();
-        	
-        });
-        
+        backButton.setOnAction(e -> SceneManager.switchToMenuScreen());
 
         layout.getChildren().addAll(
-            resolutionLabel, resolutionCombo, applyButton,
+            volumeLabel, volumeSlider,
             recipeButton, backButton
         );
-        root.getChildren().addAll(canvas, layout);
 
+        root.getChildren().addAll(canvas, layout);
         optionScene = new Scene(root);
     }
 
@@ -78,11 +63,7 @@ public class OptionMenuScreen extends BaseSceneScreen {
     }
 
     @Override
-    public void render(GraphicsContext gc) {
-    }
-
-    @Override
-    public void update(GraphicsContext gc) {}
+    public void render(GraphicsContext gc) {}
 
     @Override
     public void reset() {}

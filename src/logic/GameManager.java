@@ -9,10 +9,7 @@ public class GameManager {
 	private static boolean isGameEnded = false;
 	private static boolean gameStarted = false;
 	private static int score = 0;
-	private static int timeLeft = 300;
-	
-	private static String cookingResult = null;
-	
+	private static int timeLeft = 300;	
 
 
 	// === Position Calculators ===
@@ -40,7 +37,7 @@ public class GameManager {
 
 	public static void resetGame() {
 		score = 0;
-		timeLeft = 300;
+		timeLeft = 10;
 		isGameEnded = false;
 		gameStarted = false;
 		SceneManager.resetGameTimerFlag();
@@ -81,17 +78,5 @@ public class GameManager {
 
 	public static void decrementTime() {
 		if (timeLeft > 0) timeLeft--;
-	}
-	
-	public static void setCookingResult(String item) {
-	    cookingResult = item;
-	}
-
-	public static String getCookingResult() {
-	    return cookingResult;
-	}
-
-	public static void clearCookingResult() {
-	    cookingResult = null;
 	}
 }

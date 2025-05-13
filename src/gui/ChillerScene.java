@@ -14,11 +14,6 @@ public class ChillerScene extends BaseSceneScreen {
 	    }
 
 	    @Override
-	    public void update(GraphicsContext gc) {
-	        // อาจไม่ต้อง update animation อะไร → ปล่อยว่างหรือ refresh ตรงนี้
-	    }
-
-	    @Override
 	    public void render(GraphicsContext gc) {
 	        clear(); // เคลียร์ canvas ก่อน
 	        gc.drawImage(SceneManager.imageLoader("image/basescene/chiller_inventory2.png"), 0, 0, getWidth(), getHeight()); // วาด background เต็ม canvas

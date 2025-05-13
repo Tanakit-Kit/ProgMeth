@@ -70,6 +70,7 @@ public class SceneManager extends Canvas{
     	getPrimaryStage().setScene(getPresentScene());
         getPrimaryStage().getIcons().add(SceneManager.imageLoader(iconURL));
         getPrimaryStage().setTitle(gameName);
+        getPrimaryStage().setResizable(false);
         Platform.runLater(() -> {
             GameScreen.getInstance().render(GameScreen.getInstance().getGraphicsContext2D());
         });

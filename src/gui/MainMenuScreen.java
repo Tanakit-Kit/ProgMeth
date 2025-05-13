@@ -51,10 +51,6 @@ public class MainMenuScreen extends BaseSceneScreen{
     	    });
     }
 
-    @Override
-    public void update(GraphicsContext gc) {
-        // Not needed yet
-    }
 
     @Override
     public void render(GraphicsContext gc) {

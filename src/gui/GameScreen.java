@@ -268,14 +268,6 @@ public class GameScreen extends BaseSceneScreen{
 	}
 
 	@Override
-	public void update(GraphicsContext gc) {
-		// TODO Auto-generated method stub
-		 for (AnimatedObject obj : dynamicObject) {
-		        obj.updateFrame();  //update เพื่อเลื่อน frame animation ไปเรื่อยๆ
-		    }
-	}
-
-	@Override
 	public void render(GraphicsContext gc) {		
 		 drawTiles(gc);
 		    drawStaticObjects(gc);
@@ -306,9 +298,7 @@ public class GameScreen extends BaseSceneScreen{
 	}
 
 	@Override
-	public void reset() {
-		// TODO Auto-generated method stub
-		
+	public void reset() {		
 	}
 	
 	public static GameScreen getInstance() {
