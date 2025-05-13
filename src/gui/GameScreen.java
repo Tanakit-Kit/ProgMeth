@@ -27,6 +27,7 @@ import logic.MapData;
 import logic.StaticObject;
 import logic.StaticObjectDetail;
 import logic.StaticObjectFactory;
+import logic.TaskManager;
 
 
 public class GameScreen extends BaseSceneScreen{
@@ -308,7 +309,8 @@ public class GameScreen extends BaseSceneScreen{
 	        	rollingMat.setDishOnMat(null);
 	        }
 	    }
-
+	    TaskManager.finishCurrentTask();
+        TaskManager.generateTask(); // ✅ สร้าง Task ใหม่ทันที
 	    render(getGraphicsContext2D());
 	}
 	
