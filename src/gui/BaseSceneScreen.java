@@ -10,7 +10,7 @@ public abstract class BaseSceneScreen extends Canvas{
     //Constructor
 	protected GraphicsContext gc = getGraphicsContext2D();
 	protected boolean isActive = false;
-    protected Image defaultBackgroundImage = SceneManager.imageLoader("image/basescene/pixel_art_kitchen_480x270.png");
+    protected final Image defaultBackgroundImage = SceneManager.imageLoader("image/basescene/pixel_art_kitchen_480x270.png");
 
     public BaseSceneScreen() {
     	this.setWidth(SceneManager.canvaWidth);
