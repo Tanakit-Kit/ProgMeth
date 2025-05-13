@@ -37,7 +37,7 @@ public class GameManager {
 
 	public static void resetGame() {
 		score = 0;
-		timeLeft = 10;
+		timeLeft = 300;
 		isGameEnded = false;
 		gameStarted = false;
 		SceneManager.resetGameTimerFlag();
