@@ -72,6 +72,7 @@ public class GameManager {
 		System.out.println(">>> GameManager class = " + GameManager.class.getName());
 		System.out.println(">>> GameManager score = " + GameManager.getScore());
 		score += value;
+		SoundManager.playServe();
 	}
 
 	public static int getTimeLeft() {

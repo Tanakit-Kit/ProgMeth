@@ -32,7 +32,6 @@ public class ContainerSelectScene extends BaseSceneScreen{
 	private void handleMouseClick(MouseEvent e) {
         double x = e.getX();
         double y = e.getY();
-        SoundManager.stopGameBGM();
 
         if (isInside(x, y, POT_X, POT_Y, ICON_SIZE, ICON_SIZE)) {
             Player.getInstance().setHeldItem(new Pot());;

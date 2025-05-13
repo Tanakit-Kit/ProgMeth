@@ -98,7 +98,6 @@ public class SceneManager extends Canvas{
     public static void switchToPauseScreen() {
         if (playerMoveTimer != null) {
             playerMoveTimer.stop();
-            SoundManager.stopGameBGM();
         }
 
         StackPane root = new StackPane();
@@ -118,7 +117,6 @@ public class SceneManager extends Canvas{
 
     public static void switchToRecipeCollectionScreen() {
         recipeCollectionScreen.onEnter();
-        SoundManager.stopMenuBGM();
     }
 
     
@@ -137,14 +135,16 @@ public class SceneManager extends Canvas{
         updatePlayerMove();
         SceneManager.startGameTimer(GameScreen.getInstance().getGraphicsContext2D());
         SoundManager.stopMenuBGM();
-        SoundManager.playGameBgm();
+        if (!SoundManager.isGameBgmPlaying) {
+            SoundManager.playGameBgm(); // ✅ Ensure GameBGM plays again
+        }
         SoundManager.stopCook();
+        SoundManager.stopServe();
     	}
     
     public static void switchToChillerScene() {
     	if (playerMoveTimer != null) {
     	    playerMoveTimer.stop();
-    	    SoundManager.stopGameBGM();
     	}
         StackPane root = new StackPane();
         chillerScene.onEnter(); // Setup screen visuals and click logic
@@ -152,7 +152,6 @@ public class SceneManager extends Canvas{
         Scene scene = new Scene(root, canvaWidth, canvaHeight);
         setPresentScene(scene);
         getPrimaryStage().setScene(scene);
-        SoundManager.stopGameBGM();
         stopGameTimer();
     }
     
@@ -167,7 +166,6 @@ public class SceneManager extends Canvas{
         setPresentScene(cookingScene);
         getPrimaryStage().setScene(cookingScene);
         SoundManager.playCook();
-        SoundManager.stopGameBGM();
         stopGameTimer();
     }
     
@@ -200,8 +198,10 @@ public class SceneManager extends Canvas{
     //Listening to keyboard input
     public static void updatePlayerMove(){
        //Keyboard Updater; using for updating position
+    	//SoundManager.playGameBgm();
     	playerMoveTimer  = new AnimationTimer() {
     	    @Override
+    	    
     	    public void handle(long now) {
     	        if (GameManager.isGameEnded()) {
     	            this.stop(); // หยุด timer ถ้าเกมจบ
@@ -311,6 +311,7 @@ public class SceneManager extends Canvas{
         
         Task currentTask = TaskManager.getCurrentTask();
         if (currentTask != null) {
+        	gc.setFill(javafx.scene.paint.Color.WHITE);
             String menuText = "Order:\n" + currentTask.getMenuName(); // ✅ ใช้ชื่อเมนูจาก Task
             String[] lines = menuText.split("\n");
 
