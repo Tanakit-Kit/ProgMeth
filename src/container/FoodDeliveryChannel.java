@@ -14,7 +14,6 @@ public class FoodDeliveryChannel extends StaticObject implements Interactable{
 	public FoodDeliveryChannel(String name, String imageUrl, double x, double y, boolean isCollidable,
 			boolean isInteractable) {
 		super(name, imageUrl, x, y, isCollidable, isInteractable);
-		// TODO Auto-generated constructor stub
 	}
 
 	@Override

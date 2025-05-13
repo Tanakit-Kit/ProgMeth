@@ -20,6 +20,7 @@ public class MainMenuScreen extends BaseSceneScreen{
              if (mouseX >= startX && mouseX <= startX + startWidth &&
                  mouseY >= startY && mouseY <= startY + startHeight) {
                  System.out.println("Start button clicked!");
+                 GameScreen.getInstance().reset();
                  logic.GameManager.startGame();
                  
              } 

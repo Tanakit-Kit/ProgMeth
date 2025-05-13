@@ -109,4 +109,5 @@ public class Counter extends StaticObject implements Interactable{
     public void setContainerOnCounter(Container container) {
         this.containerOnCounter = container;
     }
+
 }

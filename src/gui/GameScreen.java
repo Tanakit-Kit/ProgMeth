@@ -299,6 +299,17 @@ public class GameScreen extends BaseSceneScreen{
 
 	@Override
 	public void reset() {		
+		 // ✅ Reset container บน counter ทุกตัว
+	    for (StaticObject obj : staticObject) {
+	        if (obj instanceof Counter counter) {
+	            counter.setContainerOnCounter(null); // หรือ counter.reset() ถ้ามี method
+	        }
+	        if (obj instanceof RollingMat rollingMat) {
+	        	rollingMat.setDishOnMat(null);
+	        }
+	    }
+
+	    render(getGraphicsContext2D());
 	}
 	
 	public static GameScreen getInstance() {

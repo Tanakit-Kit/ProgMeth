@@ -129,5 +129,9 @@ public class RollingMat extends StaticObject implements Interactable{
 	    GameScreen.getInstance().setFeedback("🧹 ล้างวัตถุดิบออกจาก RollingMat แล้ว");
 	}
 
+	public void setDishOnMat(Dish dishOnMat) {
+		this.dishOnMat = dishOnMat;
+	}
+	
 
 }

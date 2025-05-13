@@ -33,6 +33,7 @@ public class PauseScreen extends BaseSceneScreen {
         newGameButton.setOnAction(e -> {
             GameManager.resetGame();
             Player.getInstance().reset();
+            GameScreen.getInstance().reset();
             SceneManager.switchToGameScreen();
         });
 
